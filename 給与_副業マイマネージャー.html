@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>給与・副業マイマネージャー</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9f6',
+              100: '#daf1ea',
+              200: '#b7e3d6',
+              300: '#88cebc',
+              400: '#56b39e',
+              500: '#2a9d8f',
+              600: '#1e7e68',
+              700: '#196555',
+              800: '#165145',
+              900: '#13433a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #eef5f3;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* スクロールバー非表示（タブ用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 数値入力の矢印を控えめに */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+
+    /* 印刷専用スタイル（@media print） */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        margin: 0;
+        padding: 0;
+        font-size: 10pt;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #94a3b8 !important;
+        padding: 4px 6px !important;
+      }
+      th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-bg-mint {
+        background-color: #e8f5f1 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center pb-12">
+
+  <!-- トースト通知メッセージボックス（alert不使用） -->
+  <div id="toast-container" class="no-print fixed top-4 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-[-10px]">
+    <div id="toast-message" class="bg-brand-800 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <svg class="w-4 h-4 text-brand-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+      <span id="toast-text">保存しました</span>
+    </div>
+  </div>
+
+  <!-- メインアプリコンテナ（スマホ幅最適化・中央配置） -->
+  <div id="app-container" class="no-print w-full max-w-[500px] bg-white min-h-screen sm:min-h-0 sm:my-4 sm:rounded-3xl shadow-xl overflow-hidden border border-brand-100 flex flex-col">
+
+    <!-- ヘッダー -->
+    <header class="bg-gradient-to-r from-brand-700 to-brand-500 text-white px-5 pt-5 pb-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="bg-white/20 p-2 rounded-xl">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <h1 class="text-lg font-bold tracking-tight">給与・副業マイマネージャー</h1>
+        </div>
+        <!-- データバックアップメニューボタン -->
+        <button onclick="openBackupModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-xs flex items-center gap-1" title="データ管理・バックアップ">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+          <span class="hidden sm:inline">管理</span>
+        </button>
+      </div>
+
+      <!-- 年選択＆年間累計サマリーカード -->
+      <div class="mt-4 bg-white/95 text-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between border-b border-brand-100 pb-2.5 mb-3">
+          <div class="flex items-center gap-1.5">
+            <select id="year-select" onchange="changeYear(this.value)" class="bg-brand-50 text-brand-800 font-bold text-sm px-2.5 py-1 rounded-lg border border-brand-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="2025">2025年</option>
+              <option value="2026" selected>2026年</option>
+              <option value="2027">2027年</option>
+            </select>
+            <span class="text-xs font-semibold text-slate-500">累計 (1月〜12月)</span>
+          </div>
+          <button onclick="toggleSummaryScope()" id="summary-scope-btn" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-brand-100 text-brand-700 hover:bg-brand-200 transition">
+            全勤務先合計
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-baseline">
+            <span class="text-xs font-medium text-slate-500">総支給額（年累計）</span>
+            <span id="annual-gross" class="text-xl font-bold text-slate-800 tracking-tight">¥0</span>
+          </div>
+          <div class="flex justify-between items-baseline">
+            <span class="text-xs font-medium text-slate-500">控除合計（年累計）</span>
+            <span id="annual-deduction" class="text-sm font-semibold text-rose-600">-¥0</span>
+          </div>
+          <div class="flex justify-between items-baseline pt-1.5 border-t border-dashed border-slate-200">
+            <span class="text-xs font-bold text-brand-700">手取り額（年累計）</span>
+            <span id="annual-net" class="text-2xl font-extrabold text-brand-600 tracking-tight">¥0</span>
+          </div>
+        </div>
+
+        <!-- 月例給与累計 vs 賞与累計の内訳 -->
+        <div id="salary-vs-bonus-summary" class="mt-2.5 pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px]">
+          <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+            <div class="text-slate-400 text-[10px]">月例給与累計 (1〜12月)</div>
+            <div class="font-bold text-slate-700 mt-0.5" id="annual-monthly-net">手取 ¥0</div>
+            <div class="text-[10px] text-slate-500" id="annual-monthly-gross">総支給 ¥0</div>
+          </div>
+          <div class="bg-amber-50/70 rounded-lg px-2.5 py-1.5 border border-amber-200/60">
+            <div class="text-amber-700 text-[10px] font-medium">賞与累計 (ボーナス)</div>
+            <div class="font-bold text-amber-800 mt-0.5" id="annual-bonus-net">手取 ¥0</div>
+            <div class="text-[10px] text-amber-700/80" id="annual-bonus-gross">総支給 ¥0</div>
+          </div>
+        </div>
+
+        <!-- 勤務先別ミニ内訳 -->
+        <div id="employer-breakdown-list" class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] text-slate-600 space-y-1">
+          <!-- JSで動的描画 -->
+        </div>
+      </div>
+    </header>
+
+    <!-- 勤務先タブ切り替えバー -->
+    <div class="bg-brand-50/70 px-4 pt-3 pb-2 border-b border-brand-100">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="employer-tabs">
+        <!-- JSで勤務先タブを描画 -->
+      </div>
+    </div>
+
+    <!-- 選択中勤務先の情報バー＆モード（月例給与 / 賞与）・月選択 -->
+    <div class="px-5 py-3.5 bg-white border-b border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="active-employer-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">本業</span>
+            <h2 id="active-employer-name" class="text-base font-bold text-slate-800">株式会社〇〇</h2>
+          </div>
+          <p id="active-employer-meta" class="text-xs text-slate-500 mt-0.5">給与形態：固定給（月給）</p>
+        </div>
+        <button onclick="openEmployerModal(true)" class="text-xs text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-xl font-medium transition">
+          勤務先設定
+        </button>
+      </div>
+
+      <!-- 月例給与 / 賞与（ボーナス）切り替えタブ -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-3">
+        <button id="mode-monthly-btn" onclick="switchEntryMode('monthly')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-xs transition">
+          月例給与（1〜12月）
+        </button>
+        <button id="mode-bonus-btn" onclick="switchEntryMode('bonus')" class="py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1">
+          <span>賞与（ボーナス）</span>
+          <span id="bonus-count-badge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+      </div>
+
+      <!-- 月選択ピル（1月〜12月：月例給与モード時） -->
+      <div class="grid grid-cols-6 gap-1.5" id="month-selector">
+        <!-- JSで1月〜12月ボタン生成 -->
+      </div>
+
+      <!-- 賞与選択バー（賞与モード時） -->
+      <div id="bonus-selector-area" class="hidden space-y-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="bonus-tabs">
+          <!-- JSで賞与リストを描画 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- メイン明細入力フォームエリア -->
+    <main class="p-5 flex-1 space-y-5 bg-slate-50/40">
+      
+      <!-- 賞与登録なし時のエンプティステート（賞与モード時のみ表示制御） -->
+      <div id="bonus-empty-state" class="hidden bg-white rounded-2xl p-6 border border-amber-200 text-center space-y-3 shadow-xs">
+        <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto font-bold text-lg">★</div>
+        <div>
+          <p class="text-sm font-bold text-slate-700">この年の賞与はまだ登録されていません</p>
+          <p class="text-xs text-slate-500 mt-1">夏季賞与・冬季賞与など、1〜12月の月給とは別に明細を作成できます。</p>
+        </div>
+        <button onclick="addNewBonusEntry()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition">
+          ＋ 賞与明細を追加する
+        </button>
+      </div>
+
+      <!-- 入力フォーム本体 -->
+      <div id="payslip-form-wrapper" class="space-y-5">
+        <!-- 当月/賞与サマリーバー -->
+        <div id="entry-summary-card" class="bg-white rounded-2xl p-3.5 border border-brand-200 shadow-sm flex items-center justify-between">
+          <div>
+            <span id="current-month-label" class="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">12月度 明細</span>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span class="text-xs text-slate-500">手取り:</span>
+              <span id="month-net-display" class="text-lg font-extrabold text-brand-600">¥0</span>
+            </div>
+          </div>
+          <div class="text-right text-xs space-y-0.5">
+            <div class="text-slate-600">総支給: <span id="month-gross-display" class="font-bold text-slate-800">¥0</span></div>
+            <div class="text-rose-500">控除計: <span id="month-deduction-display" class="font-semibold">-¥0</span></div>
+          </div>
+        </div>
+
+        <!-- 賞与基本情報セクション（賞与モード時のみ表示） -->
+        <section id="bonus-meta-section" class="hidden bg-white rounded-2xl p-4 border border-amber-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-800 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-amber-500 rounded-full"></span>
+              賞与情報
+            </h3>
+            <button onclick="deleteCurrentBonusEntry()" class="text-[11px] font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">
+              この賞与を削除
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">賞与名称</label>
+              <input type="text" id="input-bonus-title" placeholder="例：夏季賞与、冬季賞与" oninput="onFormChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">支給月</label>
+              <select id="input-bonus-month" onchange="onFormChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500">
+                <option value="1">1月</option>
+                <option value="2">2月</option>
+                <option value="3">3月</option>
+                <option value="4">4月</option>
+                <option value="5">5月</option>
+                <option value="6">6月</option>
+                <option value="7">7月</option>
+                <option value="8">8月</option>
+                <option value="9">9月</option>
+                <option value="10">10月</option>
+                <option value="11">11月</option>
+                <option value="12" selected>12月</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 勤怠実績セクション（月例給与モード時のみ表示） -->
+        <section id="attendance-section" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-brand-500 rounded-full"></span>
+              勤怠実績
+            </h3>
+            <button id="calc-hourly-btn" onclick="calculateHourlyPay()" class="hidden text-xs bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 font-semibold px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+              時給×時間で自動計算
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">出勤日数</label>
+              <div class="flex items-center">
+                <input type="number" id="input-days" min="0" max="31" step="0.5" placeholder="0" oninput="onFormChange()" class="w-full bg-transparent text-right font-bold text-slate-800 text-base focus:outline-none">
+                <span class="text-xs text-slate-500 ml-1.5 font-medium">日</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">勤務時間</label>
+              <div class="flex items-center">
+                <input type="number" id="input-hours" min="0" max="744" step="0.25" placeholder="0" oninput="onFormChange()" class="w-full bg-transparent text-right font-bold text-slate-800 text-base focus:outline-none">
+                <span class="text-xs text-slate-500 ml-1.5 font-medium">時間</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 支給内訳セクション -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-brand-500 rounded-full"></span>
+              支給内訳（プラス項目）
+            </h3>
+            <button onclick="addLineItem('earnings')" class="text-xs font-bold text-brand-600 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              <span>＋ 項目追加</span>
+            </button>
+          </div>
+          <div id="earnings-list" class="space-y-2">
+            <!-- JSで支給項目行を描画 -->
+          </div>
+        </section>
+
+        <!-- 控除内訳セクション -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-rose-400 rounded-full"></span>
+              控除内訳（税金・保険料など）
+            </h3>
+            <button onclick="addLineItem('deductions')" class="text-xs font-bold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              <span>＋ 項目追加</span>
+            </button>
+          </div>
+          <div id="deductions-list" class="space-y-2">
+            <!-- JSで控除項目行を描画 -->
+          </div>
+        </section>
+
+        <!-- メモ欄 -->
+        <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">メモ（交通費精算・評価・備考など）</label>
+          <input type="text" id="input-memo" placeholder="例：交通費精算分、業績連動分など" oninput="onFormChange()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500">
+        </section>
+      </div>
+
+      <!-- アクションボタン群（保存・印刷/一覧表示） -->
+      <div class="pt-1 space-y-2.5">
+        <button id="save-entry-btn" onclick="saveCurrentEntry(true)" class="w-full py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition shadow-md">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+          <span>明細を保存</span>
+        </button>
+
+        <button onclick="openPrintPreview()" class="w-full py-3.5 px-4 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-brand-300 text-brand-800 font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+          <svg class="w-5 h-5 text-brand-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          <span>年間一覧表を表示・印刷（スクショ対応）</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- モーダル1：勤務先の追加・編集モーダル -->
+  <!-- ========================================== -->
+  <div id="employer-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-[440px] p-5 shadow-2xl border border-brand-100 animate-fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 id="employer-modal-title" class="text-base font-bold text-slate-800">勤務先を追加</h3>
+        <button onclick="closeModal('employer-modal')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">勤務先名</label>
+          <input type="text" id="emp-form-name" placeholder="例：株式会社〇〇、カフェ△△" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">区分</label>
+            <select id="emp-form-category" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-brand-500">
+              <option value="本業">本業</option>
+              <option value="副業">副業</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">給与タイプ</label>
+            <select id="emp-form-type" onchange="toggleHourlyInput()" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-brand-500">
+              <option value="fixed">固定給（月給）</option>
+              <option value="hourly">時給制</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="emp-hourly-rate-box" class="hidden bg-brand-50/70 p-3 rounded-xl border border-brand-200">
+          <label class="block text-xs font-bold text-brand-800 mb-1">基本時給（円）</label>
+          <input type="number" id="emp-form-rate" placeholder="1200" min="0" class="w-full bg-white border border-brand-200 rounded-xl px-3 py-2 text-sm font-bold text-right focus:outline-none focus:border-brand-500">
+          <p class="text-[11px] text-brand-700 mt-1">※明細入力画面で「時給×時間」から基本給与を自動計算できます。</p>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button id="emp-delete-btn" onclick="deleteCurrentEmployer()" class="hidden text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl transition">
+            この勤務先を削除
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button onclick="closeModal('employer-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">キャンセル</button>
+            <button onclick="saveEmployer()" class="px-5 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-sm">保存する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- モーダル2：印刷プレビュー＆スクショ対応コンパクト一覧表 -->
+  <!-- ========================================== -->
+  <div id="print-modal" class="no-print fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden flex flex-col items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl sm:rounded-3xl w-full max-w-[520px] max-h-[96vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- プレビュー上部バー -->
+      <div class="bg-brand-800 text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <select id="print-target-select" onchange="renderPrintTable()" class="bg-brand-700 text-white text-xs font-bold rounded-lg px-2 py-1.5 border border-brand-500 truncate max-w-[165px]">
+            <option value="all">全勤務先 合計一覧</option>
+          </select>
+          <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full hidden sm:inline">スクショ最適化済</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="executePrint()" class="bg-brand-500 hover:bg-brand-400 text-white font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span>印刷 / PDF</span>
+          </button>
+          <button onclick="closeModal('print-modal')" class="bg-white/15 hover:bg-white/25 text-white text-xs px-2.5 py-1.5 rounded-xl font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- プレビュー本体（1画面に収まりスクショしやすいコンパクト幅） -->
+      <div class="p-2 sm:p-4 overflow-y-auto bg-slate-100 flex-1 flex justify-center items-start">
+        <div id="print-preview-sheet" class="bg-white w-full p-3 sm:p-4 rounded-xl shadow-sm border border-slate-200 text-slate-800">
+          <!-- ここにスクショ＆A4印刷兼用のコンパクト表が生成される -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 実際の@media print時にのみ表示されるコンテナ -->
+  <div id="print-area" class="hidden"></div>
+
+  <!-- ========================================== -->
+  <!-- モーダル3：データ管理・バックアップ復元 -->
+  <!-- ========================================== -->
+  <div id="backup-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-[420px] p-5 shadow-2xl border border-brand-100">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-base font-bold text-slate-800">データ管理・バックアップ</h3>
+        <button onclick="closeModal('backup-modal')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          入力した給与データはブラウザ内に自動保存されます。機種変更やバックアップ用にJSONファイルとして書き出し・復元が可能です。
+        </p>
+        <button onclick="exportJSON()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs flex items-center justify-center gap-2">
+          <span>バックアップデータをダウンロード (.json)</span>
+        </button>
+        <div class="pt-2">
+          <label class="block w-full py-2.5 px-4 rounded-xl border border-brand-300 bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs text-center cursor-pointer">
+            <span>バックアップファイルから復元 (.json)</span>
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+          </label>
+        </div>
+        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+          <button onclick="resetToSampleData()" class="text-xs text-rose-600 hover:underline">初期サンプルデータに戻す</button>
+          <button onclick="closeModal('backup-modal')" class="text-xs font-bold text-slate-600 px-3 py-1.5 rounded-lg bg-slate-100">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- JavaScript ロジック -->
+  <!-- ========================================== -->
+  <script>
+    const STORAGE_KEY = 'kyuyo_fukugyo_manager_v2';
+
+    // アプリケーション状態
+    let state = {
+      selectedYear: 2026,
+      selectedMonth: 12,
+      selectedEmployerId: 'emp_main',
+      entryMode: 'monthly', // 'monthly' または 'bonus'
+      selectedBonusId: null,
+      summaryScope: 'all', // 'all' または 'current'
+      employers: [],
+      payslips: {}, // 月例給与キー形式: `${year}_${month}_${employerId}`
+      bonuses: []   // 賞与配列: { id, year, month, employerId, title, earnings, deductions, memo }
+    };
+
+    // 初期サンプルデータ生成（月例給与と賞与を明確に分離）
+    function getDefaultData() {
+      const employers = [
+        { id: 'emp_main', name: '株式会社〇〇', category: '本業', payType: 'fixed', hourlyRate: 0 },
+        { id: 'emp_side1', name: '株式会社△△', category: '副業', payType: 'hourly', hourlyRate: 1200 }
+      ];
+
+      const payslips = {};
+      // 2026年の1月〜12月までの月例給与サンプル（賞与は含まない）
+      for (let m = 1; m <= 12; m++) {
+        const overtime = (m % 2 === 0) ? 15000 : 8000;
+        const earningsMain = [
+          { label: '基本給', amount: 280000 },
+          { label: '残業手当', amount: overtime },
+          { label: '通勤手当', amount: 12000 }
+        ];
+
+        payslips[`2026_${m}_emp_main`] = {
+          days: m === 8 ? 19 : 20,
+          hours: m === 8 ? 152 : 160 + Math.round(overtime / 2000),
+          earnings: earningsMain,
+          deductions: [
+            { label: '健康保険', amount: 14500 },
+            { label: '厚生年金', amount: 27450 },
+            { label: '雇用保険', amount: 1800 },
+            { label: '所得税', amount: 6420 },
+            { label: '住民税', amount: 14200 }
+          ],
+          memo: ''
+        };
+
+        // 副業データ（時給1,200円）
+        const sideHours = (m % 3 === 0) ? 36 : 28;
+        const sideDays = Math.ceil(sideHours / 4);
+        const sideBase = sideHours * 1200;
+        payslips[`2026_${m}_emp_side1`] = {
+          days: sideDays,
+          hours: sideHours,
+          earnings: [
+            { label: '時給給与', amount: sideBase },
+            { label: '交通費支給', amount: sideDays * 500 }
+          ],
+          deductions: [
+            { label: '所得税（乙欄）', amount: Math.floor(sideBase * 0.03063) }
+          ],
+          memo: '週末・夜間シフト'
+        };
+      }
+
+      // 賞与（ボーナス）サンプルデータ（月例とは別管理）
+      const bonuses = [
+        {
+          id: 'bonus_2026_summer',
+          year: 2026,
+          month: 6,
+          employerId: 'emp_main',
+          title: '夏季賞与',
+          earnings: [
+            { label: '賞与支給額', amount: 300000 }
+          ],
+          deductions: [
+            { label: '健康保険', amount: 14800 },
+            { label: '厚生年金', amount: 27450 },
+            { label: '雇用保険', amount: 1800 },
+            { label: '所得税', amount: 12400 }
+          ],
+          memo: '6月支給 夏期ボーナス'
+        },
+        {
+          id: 'bonus_2026_winter',
+          year: 2026,
+          month: 12,
+          employerId: 'emp_main',
+          title: '冬季賞与',
+          earnings: [
+            { label: '賞与支給額', amount: 350000 }
+          ],
+          deductions: [
+            { label: '健康保険', amount: 17200 },
+            { label: '厚生年金', amount: 32025 },
+            { label: '雇用保険', amount: 2100 },
+            { label: '所得税', amount: 15100 }
+          ],
+          memo: '12月支給 冬期ボーナス'
+        }
+      ];
+
+      return {
+        selectedYear: 2026,
+        selectedMonth: 12,
+        selectedEmployerId: 'emp_main',
+        entryMode: 'monthly',
+        selectedBonusId: 'bonus_2026_winter',
+        summaryScope: 'all',
+        employers,
+        payslips,
+        bonuses
+      };
+    }
+
+    // 初期化処理
+    function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+          if (!Array.isArray(state.bonuses)) state.bonuses = [];
+          if (!state.entryMode) state.entryMode = 'monthly';
+        } catch (e) {
+          state = getDefaultData();
+        }
+      } else {
+        state = getDefaultData();
+        saveToStorage();
+      }
+
+      if (!state.employers || state.employers.length === 0) {
+        state = getDefaultData();
+      }
+      if (!state.employers.find(e => e.id === state.selectedEmployerId)) {
+        state.selectedEmployerId = state.employers[0].id;
+      }
+
+      document.getElementById('year-select').value = state.selectedYear;
+      renderAll();
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // 通貨フォーマット
+    function formatYen(num) {
+      const n = Math.round(Number(num) || 0);
+      return '¥' + n.toLocaleString('ja-JP');
+    }
+
+    // トースト通知表示
+    let toastTimer = null;
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      container.classList.remove('opacity-0', 'translate-y-[-10px]');
+      container.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('opacity-0', 'translate-y-[-10px]');
+        container.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // 全体再描画
+    function renderAll() {
+      renderEmployerTabs();
+      renderModeAndSelectors();
+      loadCurrentEntryToForm();
+      updateAnnualSummary();
+    }
+
+    // 勤務先タブの描画
+    function renderEmployerTabs() {
+      const container = document.getElementById('employer-tabs');
+      container.innerHTML = '';
+
+      state.employers.forEach(emp => {
+        const isActive = emp.id === state.selectedEmployerId;
+        const btn = document.createElement('button');
+        btn.className = isActive
+          ? 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-600 text-white shadow-xs transition flex items-center gap-1.5'
+          : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-brand-200 hover:bg-brand-50 transition flex items-center gap-1.5';
+
+        const typeLabel = emp.payType === 'hourly' ? '時給' : '月給';
+        btn.innerHTML = `
+          <span class="px-1.5 py-0.2 rounded text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-brand-50 text-brand-700'}">${emp.category}</span>
+          <span>${escapeHtml(emp.name)} (${typeLabel})</span>
+        `;
+        btn.onclick = () => {
+          saveCurrentEntry(false);
+          state.selectedEmployerId = emp.id;
+          ensureValidBonusSelection();
+          saveToStorage();
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-brand-100 text-brand-800 hover:bg-brand-200 transition';
+      addBtn.textContent = '＋ 勤務先追加';
+      addBtn.onclick = () => openEmployerModal(false);
+      container.appendChild(addBtn);
+
+      const currentEmp = state.employers.find(e => e.id === state.selectedEmployerId);
+      if (currentEmp) {
+        const badge = document.getElementById('active-employer-badge');
+        badge.textContent = currentEmp.category;
+        badge.className = currentEmp.category === '本業'
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white'
+          : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white';
+
+        document.getElementById('active-employer-name').textContent = currentEmp.name;
+        document.getElementById('active-employer-meta').textContent =
+          currentEmp.payType === 'hourly'
+            ? `給与形態：時給制（基本時給 ${formatYen(currentEmp.hourlyRate)}）`
+            : '給与形態：固定給（月給制）';
+
+        const calcBtn = document.getElementById('calc-hourly-btn');
+        if (currentEmp.payType === 'hourly' && currentEmp.hourlyRate > 0) {
+          calcBtn.classList.remove('hidden');
+        } else {
+          calcBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    // 選択中の年・勤務先に紐づく賞与リスト取得
+    function getFilteredBonuses() {
+      return state.bonuses
+        .filter(b => Number(b.year) === Number(state.selectedYear) && b.employerId === state.selectedEmployerId)
+        .sort((a, b) => Number(a.month) - Number(b.month));
+    }
+
+    function ensureValidBonusSelection() {
+      const list = getFilteredBonuses();
+      if (list.length === 0) {
+        state.selectedBonusId = null;
+      } else if (!list.find(b => b.id === state.selectedBonusId)) {
+        state.selectedBonusId = list[list.length - 1].id;
+      }
+    }
+
+    // 入力モード（月例給与 / 賞与）切り替え
+    function switchEntryMode(mode) {
+      saveCurrentEntry(false);
+      state.entryMode = mode;
+      if (mode === 'bonus') {
+        ensureValidBonusSelection();
+      }
+      saveToStorage();
+      renderModeAndSelectors();
+      loadCurrentEntryToForm();
+    }
+
+    // モードタブと月/賞与セレクターの描画
+    function renderModeAndSelectors() {
+      const monthlyBtn = document.getElementById('mode-monthly-btn');
+      const bonusBtn = document.getElementById('mode-bonus-btn');
+      const monthSelector = document.getElementById('month-selector');
+      const bonusArea = document.getElementById('bonus-selector-area');
+
+      const filteredBonuses = getFilteredBonuses();
+      document.getElementById('bonus-count-badge').textContent = filteredBonuses.length;
+
+      if (state.entryMode === 'monthly') {
+        monthlyBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white text-brand-700 shadow-xs transition';
+        bonusBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition flex items-center justify-center gap-1';
+        monthSelector.classList.remove('hidden');
+        bonusArea.classList.add('hidden');
+        renderMonthSelector();
+      } else {
+        monthlyBtn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+        bonusBtn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white text-amber-700 shadow-xs transition flex items-center justify-center gap-1';
+        monthSelector.classList.add('hidden');
+        bonusArea.classList.remove('hidden');
+        renderBonusTabs(filteredBonuses);
+      }
+    }
+
+    // 月選択ボタン（1月〜12月）描画
+    function renderMonthSelector() {
+      const container = document.getElementById('month-selector');
+      container.innerHTML = '';
+
+      for (let m = 1; m <= 12; m++) {
+        const key = `${state.selectedYear}_${m}_${state.selectedEmployerId}`;
+        const hasData = !!state.payslips[key] && (
+          (state.payslips[key].earnings && state.payslips[key].earnings.some(i => Number(i.amount) > 0))
+        );
+        const isSelected = m === state.selectedMonth;
+
+        const btn = document.createElement('button');
+        btn.className = isSelected
+          ? 'py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-xs relative'
+          : hasData
+            ? 'py-1.5 rounded-xl text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200 hover:bg-brand-100 relative'
+            : 'py-1.5 rounded-xl text-xs font-medium bg-slate-50 text-slate-400 border border-slate-100 hover:bg-slate-100 relative';
+
+        btn.innerHTML = `${m}月${hasData && !isSelected ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-brand-500"></span>' : ''}`;
+        btn.onclick = () => {
+          saveCurrentEntry(false);
+          state.selectedMonth = m;
+          saveToStorage();
+          renderMonthSelector();
+          loadCurrentEntryToForm();
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    // 賞与タブ描画
+    function renderBonusTabs(filteredBonuses) {
+      const container = document.getElementById('bonus-tabs');
+      container.innerHTML = '';
+
+      filteredBonuses.forEach(b => {
+        const isSelected = b.id === state.selectedBonusId;
+        const btn = document.createElement('button');
+        btn.className = isSelected
+          ? 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-xs transition'
+          : 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
+        btn.textContent = `${b.title || '賞与'}（${b.month}月）`;
+        btn.onclick = () => {
+          saveCurrentEntry(false);
+          state.selectedBonusId = b.id;
+          saveToStorage();
+          renderBonusTabs(getFilteredBonuses());
+          loadCurrentEntryToForm();
+        };
+        container.appendChild(btn);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      addBtn.textContent = '＋ 賞与を追加';
+      addBtn.onclick = () => addNewBonusEntry();
+      container.appendChild(addBtn);
+    }
+
+    // 新しい賞与エントリを追加
+    function addNewBonusEntry() {
+      saveCurrentEntry(false);
+      const existing = getFilteredBonuses();
+      const defaultTitle = existing.length === 0 ? '夏季賞与' : existing.length === 1 ? '冬季賞与' : `特別賞与${existing.length + 1}`;
+      const defaultMonth = existing.length === 0 ? 6 : 12;
+      const newBonus = {
+        id: 'bonus_' + Date.now(),
+        year: state.selectedYear,
+        month: defaultMonth,
+        employerId: state.selectedEmployerId,
+        title: defaultTitle,
+        earnings: [
+          { label: '賞与支給額', amount: 0 }
+        ],
+        deductions: [
+          { label: '健康保険', amount: 0 },
+          { label: '厚生年金', amount: 0 },
+          { label: '雇用保険', amount: 0 },
+          { label: '所得税', amount: 0 }
+        ],
+        memo: ''
+      };
+      state.bonuses.push(newBonus);
+      state.selectedBonusId = newBonus.id;
+      saveToStorage();
+      renderModeAndSelectors();
+      loadCurrentEntryToForm();
+      updateAnnualSummary();
+      showToast(`「${defaultTitle}」を作成しました`);
+    }
+
+    // 選択中の賞与エントリを削除
+    function deleteCurrentBonusEntry() {
+      if (state.entryMode !== 'bonus' || !state.selectedBonusId) return;
+      const idx = state.bonuses.findIndex(b => b.id === state.selectedBonusId);
+      if (idx !== -1) {
+        const title = state.bonuses[idx].title || '賞与';
+        state.bonuses.splice(idx, 1);
+        ensureValidBonusSelection();
+        saveToStorage();
+        renderModeAndSelectors();
+        loadCurrentEntryToForm();
+        updateAnnualSummary();
+        showToast(`「${title}」を削除しました`);
+      }
+    }
+
+    // 現在の月例給与または賞与データをフォームに読み込み
+    function loadCurrentEntryToForm() {
+      const formWrapper = document.getElementById('payslip-form-wrapper');
+      const emptyState = document.getElementById('bonus-empty-state');
+      const bonusMetaSection = document.getElementById('bonus-meta-section');
+      const attendanceSection = document.getElementById('attendance-section');
+      const summaryCard = document.getElementById('entry-summary-card');
+      const monthLabel = document.getElementById('current-month-label');
+      const saveBtn = document.getElementById('save-entry-btn');
+
+      if (state.entryMode === 'bonus') {
+        ensureValidBonusSelection();
+        const bonus = state.bonuses.find(b => b.id === state.selectedBonusId);
+        if (!bonus) {
+          formWrapper.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          saveBtn.classList.add('hidden');
+          return;
+        }
+        formWrapper.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+        saveBtn.classList.remove('hidden');
+
+        bonusMetaSection.classList.remove('hidden');
+        attendanceSection.classList.add('hidden');
+        summaryCard.className = 'bg-white rounded-2xl p-3.5 border border-amber-300 shadow-sm flex items-center justify-between';
+        monthLabel.className = 'text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md';
+        monthLabel.textContent = `${state.selectedYear}年 ${bonus.title || '賞与'}（${bonus.month}月）`;
+
+        document.getElementById('input-bonus-title').value = bonus.title || '';
+        document.getElementById('input-bonus-month').value = String(bonus.month || 12);
+        document.getElementById('input-memo').value = bonus.memo || '';
+
+        renderLineItems('earnings', bonus.earnings || []);
+        renderLineItems('deductions', bonus.deductions || []);
+        recalcCurrentMonthDisplay();
+        return;
+      }
+
+      // 月例給与モード
+      formWrapper.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      saveBtn.classList.remove('hidden');
+      bonusMetaSection.classList.add('hidden');
+      attendanceSection.classList.remove('hidden');
+      summaryCard.className = 'bg-white rounded-2xl p-3.5 border border-brand-200 shadow-sm flex items-center justify-between';
+      monthLabel.className = 'text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md';
+      monthLabel.textContent = `${state.selectedYear}年 ${state.selectedMonth}月度 明細`;
+
+      const key = `${state.selectedYear}_${state.selectedMonth}_${state.selectedEmployerId}`;
+      const currentEmp = state.employers.find(e => e.id === state.selectedEmployerId);
+
+      let data = state.payslips[key];
+      if (!data) {
+        data = {
+          days: '',
+          hours: '',
+          earnings: [
+            { label: currentEmp && currentEmp.payType === 'hourly' ? '時給給与' : '基本給', amount: 0 },
+            { label: '残業手当', amount: 0 },
+            { label: '通勤手当', amount: 0 }
+          ],
+          deductions: currentEmp && currentEmp.category === '副業'
+            ? [{ label: '所得税', amount: 0 }]
+            : [
+                { label: '健康保険', amount: 0 },
+                { label: '厚生年金', amount: 0 },
+                { label: '雇用保険', amount: 0 },
+                { label: '所得税', amount: 0 },
+                { label: '住民税', amount: 0 }
+              ],
+          memo: ''
+        };
+      }
+
+      document.getElementById('input-days').value = data.days !== '' ? data.days : '';
+      document.getElementById('input-hours').value = data.hours !== '' ? data.hours : '';
+      document.getElementById('input-memo').value = data.memo || '';
+
+      renderLineItems('earnings', data.earnings);
+      renderLineItems('deductions', data.deductions);
+      recalcCurrentMonthDisplay();
+    }
+
+    // 支給・控除の明細行描画
+    function renderLineItems(type, items) {
+      const container = document.getElementById(`${type}-list`);
+      container.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(item.label)}" placeholder="項目名" oninput="onFormChange()"
+            class="item-label w-1/2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-brand-500">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">¥</span>
+            <input type="number" value="${item.amount || ''}" placeholder="0" min="0" oninput="onFormChange()"
+              class="item-amount w-full bg-slate-50 border border-slate-200 rounded-xl pl-7 pr-3 py-2 text-sm font-bold text-right text-slate-800 focus:outline-none focus:border-brand-500">
+          </div>
+          <button onclick="removeLineItem('${type}', ${idx})" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition" title="行を削除">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // 行追加
+    function addLineItem(type) {
+      const currentData = collectFormData();
+      currentData[type].push({ label: '', amount: 0 });
+      renderLineItems(type, currentData[type]);
+      onFormChange();
+    }
+
+    // 行削除
+    function removeLineItem(type, index) {
+      const currentData = collectFormData();
+      currentData[type].splice(index, 1);
+      renderLineItems(type, currentData[type]);
+      onFormChange();
+    }
+
+    // フォームから現在の入力値を収集
+    function collectFormData() {
+      const daysVal = document.getElementById('input-days').value;
+      const hoursVal = document.getElementById('input-hours').value;
+      const memo = document.getElementById('input-memo').value;
+
+      const collectList = (containerId) => {
+        const rows = document.getElementById(containerId).children;
+        const arr = [];
+        for (let row of rows) {
+          const label = row.querySelector('.item-label').value.trim() || '項目';
+          const amount = Number(row.querySelector('.item-amount').value) || 0;
+          arr.push({ label, amount });
+        }
+        return arr;
+      };
+
+      return {
+        days: daysVal === '' ? '' : Number(daysVal),
+        hours: hoursVal === '' ? '' : Number(hoursVal),
+        earnings: collectList('earnings-list'),
+        deductions: collectList('deductions-list'),
+        memo
+      };
+    }
+
+    // フォーム変更時のリアルタイム再計算＆自動保存
+    function onFormChange() {
+      recalcCurrentMonthDisplay();
+      saveCurrentEntry(false);
+      updateAnnualSummary();
+    }
+
+    // 当月/賞与の合計表示を更新
+    function recalcCurrentMonthDisplay() {
+      const data = collectFormData();
+      const gross = data.earnings.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+      const deduction = data.deductions.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+      const net = gross - deduction;
+
+      document.getElementById('month-gross-display').textContent = formatYen(gross);
+      document.getElementById('month-deduction-display').textContent = '-' + formatYen(deduction);
+      document.getElementById('month-net-display').textContent = formatYen(net);
+    }
+
+    // 明細保存（月例給与・賞与両対応）
+    function saveCurrentEntry(showNotification = true) {
+      if (state.entryMode === 'bonus') {
+        const bonus = state.bonuses.find(b => b.id === state.selectedBonusId);
+        if (!bonus) return;
+        const formData = collectFormData();
+        bonus.title = document.getElementById('input-bonus-title').value.trim() || '賞与';
+        bonus.month = Number(document.getElementById('input-bonus-month').value) || 12;
+        bonus.earnings = formData.earnings;
+        bonus.deductions = formData.deductions;
+        bonus.memo = formData.memo;
+
+        document.getElementById('current-month-label').textContent = `${state.selectedYear}年 ${bonus.title}（${bonus.month}月）`;
+        saveToStorage();
+        renderBonusTabs(getFilteredBonuses());
+        updateAnnualSummary();
+        if (showNotification) {
+          showToast(`「${bonus.title}」の明細を保存しました`);
+        }
+        return;
+      }
+
+      const key = `${state.selectedYear}_${state.selectedMonth}_${state.selectedEmployerId}`;
+      state.payslips[key] = collectFormData();
+      saveToStorage();
+      renderMonthSelector();
+      updateAnnualSummary();
+      if (showNotification) {
+        showToast(`${state.selectedYear}年${state.selectedMonth}月度の明細を保存しました`);
+      }
+    }
+
+    // 時給 × 勤務時間 自動計算
+    function calculateHourlyPay() {
+      const currentEmp = state.employers.find(e => e.id === state.selectedEmployerId);
+      if (!currentEmp || currentEmp.payType !== 'hourly') return;
+
+      const hours = Number(document.getElementById('input-hours').value) || 0;
+      if (hours <= 0) {
+        showToast('先に「勤務時間」を入力してください');
+        return;
+      }
+
+      const calculated = Math.round(hours * currentEmp.hourlyRate);
+      const firstAmountInput = document.querySelector('#earnings-list .item-amount');
+      if (firstAmountInput) {
+        firstAmountInput.value = calculated;
+        onFormChange();
+        showToast(`時給 ${formatYen(currentEmp.hourlyRate)} × ${hours}h = ${formatYen(calculated)} を反映しました`);
+      }
+    }
+
+    // 年切り替え
+    function changeYear(year) {
+      saveCurrentEntry(false);
+      state.selectedYear = Number(year);
+      ensureValidBonusSelection();
+      saveToStorage();
+      renderAll();
+    }
+
+    // 年間累計の集計スコープ切り替え（全勤務先 / 選択中のみ）
+    function toggleSummaryScope() {
+      state.summaryScope = state.summaryScope === 'all' ? 'current' : 'all';
+      saveToStorage();
+      updateAnnualSummary();
+    }
+
+    // 年間累計サマリー更新（月例給与 ＋ 賞与の合算および別集計）
+    function updateAnnualSummary() {
+      const year = state.selectedYear;
+      const scopeBtn = document.getElementById('summary-scope-btn');
+      const currentEmp = state.employers.find(e => e.id === state.selectedEmployerId);
+
+      scopeBtn.textContent = state.summaryScope === 'all'
+        ? '全勤務先合計'
+        : `${currentEmp ? currentEmp.name : '選択中'}のみ`;
+
+      let monthlyGross = 0;
+      let monthlyDeduction = 0;
+      let bonusGross = 0;
+      let bonusDeduction = 0;
+      const perEmployerStats = {};
+
+      state.employers.forEach(emp => {
+        perEmployerStats[emp.id] = { name: emp.name, category: emp.category, gross: 0, net: 0 };
+      });
+
+      // 1. 月例給与集計（1〜12月）
+      for (let m = 1; m <= 12; m++) {
+        state.employers.forEach(emp => {
+          const key = `${year}_${m}_${emp.id}`;
+          const slip = state.payslips[key];
+          if (slip) {
+            const g = (slip.earnings || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            const d = (slip.deductions || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+            perEmployerStats[emp.id].gross += g;
+            perEmployerStats[emp.id].net += (g - d);
+
+            if (state.summaryScope === 'all' || emp.id === state.selectedEmployerId) {
+              monthlyGross += g;
+              monthlyDeduction += d;
+            }
+          }
+        });
+      }
+
+      // 2. 賞与集計
+      state.bonuses.forEach(b => {
+        if (Number(b.year) !== Number(year)) return;
+        const emp = state.employers.find(e => e.id === b.employerId);
+        if (!emp) return;
+
+        const g = (b.earnings || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        const d = (b.deductions || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        perEmployerStats[emp.id].gross += g;
+        perEmployerStats[emp.id].net += (g - d);
+
+        if (state.summaryScope === 'all' || emp.id === state.selectedEmployerId) {
+          bonusGross += g;
+          bonusDeduction += d;
+        }
+      });
+
+      const totalGross = monthlyGross + bonusGross;
+      const totalDeduction = monthlyDeduction + bonusDeduction;
+
+      document.getElementById('annual-gross').textContent = formatYen(totalGross);
+      document.getElementById('annual-deduction').textContent = '-' + formatYen(totalDeduction);
+      document.getElementById('annual-net').textContent = formatYen(totalGross - totalDeduction);
+
+      document.getElementById('annual-monthly-net').textContent = `手取 ${formatYen(monthlyGross - monthlyDeduction)}`;
+      document.getElementById('annual-monthly-gross').textContent = `総支給 ${formatYen(monthlyGross)}`;
+      document.getElementById('annual-bonus-net').textContent = `手取 ${formatYen(bonusGross - bonusDeduction)}`;
+      document.getElementById('annual-bonus-gross').textContent = `総支給 ${formatYen(bonusGross)}`;
+
+      // 勤務先別ミニ内訳描画
+      const breakdownEl = document.getElementById('employer-breakdown-list');
+      breakdownEl.innerHTML = '';
+      Object.values(perEmployerStats).forEach(stat => {
+        const row = document.createElement('div');
+        row.className = 'flex justify-between items-center';
+        row.innerHTML = `
+          <span class="truncate pr-2">・${escapeHtml(stat.name)}（${stat.category}）</span>
+          <span class="font-semibold shrink-0">総支給 ${formatYen(stat.gross)} / 手取 ${formatYen(stat.net)}</span>
+        `;
+        breakdownEl.appendChild(row);
+      });
+    }
+
+    // ==========================================
+    // 勤務先追加・編集モーダル制御
+    // ==========================================
+    let isEditingEmployer = false;
+
+    function openEmployerModal(isEdit) {
+      isEditingEmployer = isEdit;
+      const modal = document.getElementById('employer-modal');
+      const title = document.getElementById('employer-modal-title');
+      const deleteBtn = document.getElementById('emp-delete-btn');
+
+      if (isEdit) {
+        const emp = state.employers.find(e => e.id === state.selectedEmployerId);
+        if (!emp) return;
+        title.textContent = '勤務先の設定・編集';
+        document.getElementById('emp-form-name').value = emp.name;
+        document.getElementById('emp-form-category').value = emp.category;
+        document.getElementById('emp-form-type').value = emp.payType;
+        document.getElementById('emp-form-rate').value = emp.hourlyRate || '';
+        if (state.employers.length > 1) {
+          deleteBtn.classList.remove('hidden');
+        } else {
+          deleteBtn.classList.add('hidden');
+        }
+      } else {
+        title.textContent = '新しい勤務先を追加';
+        document.getElementById('emp-form-name').value = '';
+        document.getElementById('emp-form-category').value = '副業';
+        document.getElementById('emp-form-type').value = 'hourly';
+        document.getElementById('emp-form-rate').value = '1200';
+        deleteBtn.classList.add('hidden');
+      }
+
+      toggleHourlyInput();
+      modal.classList.remove('hidden');
+    }
+
+    function toggleHourlyInput() {
+      const type = document.getElementById('emp-form-type').value;
+      const box = document.getElementById('emp-hourly-rate-box');
+      if (type === 'hourly') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function saveEmployer() {
+      const name = document.getElementById('emp-form-name').value.trim();
+      if (!name) {
+        showToast('勤務先名を入力してください');
+        return;
+      }
+      const category = document.getElementById('emp-form-category').value;
+      const payType = document.getElementById('emp-form-type').value;
+      const hourlyRate = Number(document.getElementById('emp-form-rate').value) || 0;
+
+      if (isEditingEmployer) {
+        const emp = state.employers.find(e => e.id === state.selectedEmployerId);
+        if (emp) {
+          emp.name = name;
+          emp.category = category;
+          emp.payType = payType;
+          emp.hourlyRate = hourlyRate;
+        }
+        showToast('勤務先情報を更新しました');
+      } else {
+        const newId = 'emp_' + Date.now();
+        state.employers.push({ id: newId, name, category, payType, hourlyRate });
+        state.selectedEmployerId = newId;
+        showToast(`「${name}」を追加しました`);
+      }
+
+      saveToStorage();
+      closeModal('employer-modal');
+      renderAll();
+    }
+
+    function deleteCurrentEmployer() {
+      if (state.employers.length <= 1) return;
+      const idx = state.employers.findIndex(e => e.id === state.selectedEmployerId);
+      if (idx !== -1) {
+        const removedName = state.employers[idx].name;
+        state.employers.splice(idx, 1);
+        state.selectedEmployerId = state.employers[0].id;
+        ensureValidBonusSelection();
+        saveToStorage();
+        closeModal('employer-modal');
+        renderAll();
+        showToast(`「${removedName}」を削除しました`);
+      }
+    }
+
+    // ==========================================
+    // 印刷プレビュー＆スクショ対応コンパクト一覧表
+    // ==========================================
+    function openPrintPreview() {
+      saveCurrentEntry(false);
+      const select = document.getElementById('print-target-select');
+      select.innerHTML = '<option value="all">全勤務先 合計一覧</option>';
+      state.employers.forEach(emp => {
+        const opt = document.createElement('option');
+        opt.value = emp.id;
+        opt.textContent = `${emp.name}（${emp.category}）`;
+        select.appendChild(opt);
+      });
+
+      renderPrintTable();
+      document.getElementById('print-modal').classList.remove('hidden');
+    }
+
+    function renderPrintTable() {
+      const target = document.getElementById('print-target-select').value;
+      const year = state.selectedYear;
+      const targetEmp = state.employers.find(e => e.id === target);
+      const titleSuffix = target === 'all'
+        ? '全勤務先 合計'
+        : `${targetEmp ? targetEmp.name : ''}（${targetEmp ? targetEmp.category : ''}）`;
+
+      let monthlyRowsHtml = '';
+      let mSumDays = 0, mSumHours = 0, mSumGross = 0, mSumDeduction = 0, mSumNet = 0;
+
+      // 1月〜12月の月例給与行
+      for (let m = 1; m <= 12; m++) {
+        let mDays = 0, mHours = 0, mGross = 0, mDeduction = 0;
+
+        state.employers.forEach(emp => {
+          if (target !== 'all' && emp.id !== target) return;
+          const slip = state.payslips[`${year}_${m}_${emp.id}`];
+          if (!slip) return;
+
+          mDays += Number(slip.days) || 0;
+          mHours += Number(slip.hours) || 0;
+
+          (slip.earnings || []).forEach(item => {
+            mGross += Number(item.amount) || 0;
+          });
+
+          (slip.deductions || []).forEach(item => {
+            mDeduction += Number(item.amount) || 0;
+          });
+        });
+
+        const mNet = mGross - mDeduction;
+        mSumDays += mDays;
+        mSumHours += mHours;
+        mSumGross += mGross;
+        mSumDeduction += mDeduction;
+        mSumNet += mNet;
+
+        const hasRecord = mGross > 0 || mDeduction > 0 || mDays > 0 || mHours > 0;
+        const workInfo = (mDays > 0 || mHours > 0)
+          ? `${mDays > 0 ? mDays + '日' : ''}${mDays > 0 && mHours > 0 ? '/' : ''}${mHours > 0 ? mHours + 'h' : ''}`
+          : '-';
+
+        monthlyRowsHtml += `
+          <tr class="text-right text-[10.5px] leading-tight">
+            <td class="text-center font-bold border border-slate-300 py-0.5 px-1 bg-slate-50 text-slate-700">${m}月</td>
+            <td class="text-center border border-slate-300 py-0.5 px-1 text-slate-600 text-[9.5px]">${workInfo}</td>
+            <td class="border border-slate-300 py-0.5 px-1.5 font-medium text-slate-800">${hasRecord ? formatYen(mGross) : '-'}</td>
+            <td class="border border-slate-300 py-0.5 px-1.5 text-rose-600">${hasRecord ? formatYen(mDeduction) : '-'}</td>
+            <td class="border border-slate-300 py-0.5 px-1.5 font-bold text-brand-800 print-bg-mint bg-brand-50/60">${hasRecord ? formatYen(mNet) : '-'}</td>
+          </tr>
+        `;
+      }
+
+      // 賞与（ボーナス）行の集計
+      const targetBonuses = state.bonuses
+        .filter(b => Number(b.year) === Number(year) && (target === 'all' || b.employerId === target))
+        .sort((a, b) => Number(a.month) - Number(b.month));
+
+      let bonusRowsHtml = '';
+      let bSumGross = 0, bSumDeduction = 0, bSumNet = 0;
+
+      targetBonuses.forEach(b => {
+        const g = (b.earnings || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        const d = (b.deductions || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+        const n = g - d;
+        bSumGross += g;
+        bSumDeduction += d;
+        bSumNet += n;
+
+        const empObj = state.employers.find(e => e.id === b.employerId);
+        const label = target === 'all' && empObj
+          ? `${b.title || '賞与'} (${empObj.category})`
+          : `${b.title || '賞与'}`;
+
+        bonusRowsHtml += `
+          <tr class="text-right text-[10.5px] leading-tight bg-amber-50/40">
+            <td class="text-center font-bold border border-slate-300 py-0.5 px-1 text-amber-800">${b.month}月</td>
+            <td class="text-center border border-slate-300 py-0.5 px-1 text-amber-800 font-medium text-[9.5px] truncate max-w-[76px]">${escapeHtml(label)}</td>
+            <td class="border border-slate-300 py-0.5 px-1.5 font-medium text-slate-800">${formatYen(g)}</td>
+            <td class="border border-slate-300 py-0.5 px-1.5 text-rose-600">${formatYen(d)}</td>
+            <td class="border border-slate-300 py-0.5 px-1.5 font-bold text-amber-900">${formatYen(n)}</td>
+          </tr>
+        `;
+      });
+
+      const grandGross = mSumGross + bSumGross;
+      const grandDeduction = mSumDeduction + bSumDeduction;
+      const grandNet = mSumNet + bSumNet;
+
+      const todayStr = new Date().toLocaleDateString('ja-JP');
+      const totalWorkInfo = `${mSumDays}日/${mSumHours}h`;
+
+      const bonusSectionHtml = targetBonuses.length > 0
+        ? `
+          <tr class="bg-amber-100/70 text-amber-900 font-bold text-[10px]">
+            <td colspan="5" class="border border-slate-300 py-0.5 px-1.5 text-left">▼ 賞与（ボーナス）内訳</td>
+          </tr>
+          ${bonusRowsHtml}
+          <tr class="bg-amber-50 font-bold text-right text-[10.5px]">
+            <td class="text-center border border-slate-300 py-1 px-1 text-amber-900">賞与計</td>
+            <td class="text-center border border-slate-300 py-1 px-1 text-[9.5px] text-amber-800">${targetBonuses.length}回支給</td>
+            <td class="border border-slate-300 py-1 px-1.5 text-slate-800">${formatYen(bSumGross)}</td>
+            <td class="border border-slate-300 py-1 px-1.5 text-rose-600">${formatYen(bSumDeduction)}</td>
+            <td class="border border-slate-300 py-1 px-1.5 text-amber-900">${formatYen(bSumNet)}</td>
+          </tr>
+        `
+        : '';
+
+      const sheetHtml = `
+        <div>
+          <!-- コンパクトヘッダー -->
+          <div class="flex justify-between items-baseline border-b-2 border-brand-600 pb-1 mb-2">
+            <div>
+              <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">${year}年 給与・賞与一覧（${escapeHtml(titleSuffix)}）</h2>
+            </div>
+            <p class="text-[9.5px] text-slate-400">${todayStr}</p>
+          </div>
+
+          <!-- 年間累計ミニカード（3列横並び） -->
+          <div class="grid grid-cols-3 gap-1.5 mb-2 text-center">
+            <div class="border border-slate-200 rounded-lg py-1 px-1 bg-slate-50">
+              <div class="text-[9px] font-medium text-slate-500">年間総支給（賞与込）</div>
+              <div class="text-xs font-extrabold text-slate-800">${formatYen(grandGross)}</div>
+            </div>
+            <div class="border border-slate-200 rounded-lg py-1 px-1 bg-slate-50">
+              <div class="text-[9px] font-medium text-slate-500">年間控除計（賞与込）</div>
+              <div class="text-xs font-bold text-rose-600">${formatYen(grandDeduction)}</div>
+            </div>
+            <div class="border border-brand-300 rounded-lg py-1 px-1 print-bg-mint bg-brand-50">
+              <div class="text-[9px] font-bold text-brand-800">年間手取り（賞与込）</div>
+              <div class="text-xs font-extrabold text-brand-700">${formatYen(grandNet)}</div>
+            </div>
+          </div>
+
+          <!-- スクショ1画面に収まる12ヶ月＋賞与コンパクトテーブル -->
+          <table class="w-full border-collapse border border-slate-300 text-[10.5px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-center text-[9.5px]">
+                <th class="border border-slate-300 py-1 px-1 w-11">月/区分</th>
+                <th class="border border-slate-300 py-1 px-1">日数/時間・名称</th>
+                <th class="border border-slate-300 py-1 px-1.5">総支給</th>
+                <th class="border border-slate-300 py-1 px-1.5">控除計</th>
+                <th class="border border-slate-300 py-1 px-1.5 print-bg-mint bg-brand-50 text-brand-900">手取り</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${monthlyRowsHtml}
+              <tr class="bg-slate-100/90 font-bold text-right text-[10.5px]">
+                <td class="text-center border border-slate-300 py-1 px-1 text-slate-700">月例計</td>
+                <td class="text-center border border-slate-300 py-1 px-1 text-[9.5px] text-slate-600">${totalWorkInfo}</td>
+                <td class="border border-slate-300 py-1 px-1.5 text-slate-800">${formatYen(mSumGross)}</td>
+                <td class="border border-slate-300 py-1 px-1.5 text-rose-600">${formatYen(mSumDeduction)}</td>
+                <td class="border border-slate-300 py-1 px-1.5 text-brand-800">${formatYen(mSumNet)}</td>
+              </tr>
+              ${bonusSectionHtml}
+            </tbody>
+            <tfoot>
+              <tr class="bg-slate-200 font-extrabold text-right text-[11px]">
+                <td class="text-center border border-slate-300 py-1.5 px-1">年合計</td>
+                <td class="text-center border border-slate-300 py-1.5 px-1 text-[9.5px]">月例＋賞与</td>
+                <td class="border border-slate-300 py-1.5 px-1.5 text-slate-900">${formatYen(grandGross)}</td>
+                <td class="border border-slate-300 py-1.5 px-1.5 text-rose-700">${formatYen(grandDeduction)}</td>
+                <td class="border border-slate-300 py-1.5 px-1.5 text-brand-900 print-bg-mint bg-brand-100">${formatYen(grandNet)}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="mt-1.5 text-[9px] text-slate-400 flex justify-between items-center">
+            <span class="truncate pr-2">対象: ${state.employers.map(e => `${e.name}(${e.category})`).join(' / ')}</span>
+            <span class="shrink-0">給与・副業マイマネージャー</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('print-preview-sheet').innerHTML = sheetHtml;
+      document.getElementById('print-area').innerHTML = sheetHtml;
+    }
+
+    function executePrint() {
+      window.print();
+    }
+
+    // ==========================================
+    // バックアップ・JSON書き出し・復元・共通ユーティリティ
+    // ==========================================
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function exportJSON() {
+      saveCurrentPayslip(false);
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kyuyo_backup_${state.selectedYear}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('バックアップファイルをダウンロードしました');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.employers) && parsed.payslips) {
+            if (!Array.isArray(parsed.bonuses)) parsed.bonuses = [];
+            if (!parsed.entryMode) parsed.entryMode = 'monthly';
+            state = parsed;
+            saveToStorage();
+            document.getElementById('year-select').value = state.selectedYear;
+            renderAll();
+            closeModal('backup-modal');
+            showToast('バックアップからデータを復元しました');
+          } else {
+            showToast('無効なファイル形式です');
+          }
+        } catch (err) {
+          showToast('ファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToSampleData() {
+      state = getDefaultData();
+      saveToStorage();
+      document.getElementById('year-select').value = state.selectedYear;
+      renderAll();
+      closeModal('backup-modal');
+      showToast('初期サンプルデータにリセットしました');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 起動
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
