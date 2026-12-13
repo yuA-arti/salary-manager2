@@ -126,10 +126,10 @@
           </div>
           <h1 class="text-lg font-bold tracking-tight">給与・副業マイマネージャー</h1>
         </div>
-        <!-- データバックアップメニューボタン -->
-        <button onclick="openBackupModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-xs flex items-center gap-1" title="データ管理・バックアップ">
+        <!-- データバックアップ・初期化メニューボタン -->
+        <button onclick="openBackupModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-xs flex items-center gap-1" title="データ管理・初期化">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-          <span class="hidden sm:inline">管理</span>
+          <span>管理</span>
         </button>
       </div>
 
@@ -198,9 +198,9 @@
         <div>
           <div class="flex items-center gap-2">
             <span id="active-employer-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">本業</span>
-            <h2 id="active-employer-name" class="text-base font-bold text-slate-800">株式会社〇〇</h2>
+            <h2 id="active-employer-name" class="text-base font-bold text-slate-800">本業（勤務先名未設定）</h2>
           </div>
-          <p id="active-employer-meta" class="text-xs text-slate-500 mt-0.5">給与形態：固定給（月給）</p>
+          <p id="active-employer-meta" class="text-xs text-slate-500 mt-0.5">給与形態：固定給（月給制）</p>
         </div>
         <button onclick="openEmployerModal(true)" class="text-xs text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-xl font-medium transition">
           勤務先設定
@@ -363,8 +363,8 @@
 
         <!-- メモ欄 -->
         <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">メモ（交通費精算・評価・備考など）</label>
-          <input type="text" id="input-memo" placeholder="例：交通費精算分、業績連動分など" oninput="onFormChange()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500">
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">メモ（交通費精算・備考など）</label>
+          <input type="text" id="input-memo" placeholder="備考があれば入力" oninput="onFormChange()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500">
         </section>
       </div>
 
@@ -396,7 +396,7 @@
       <div class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">勤務先名</label>
-          <input type="text" id="emp-form-name" placeholder="例：株式会社〇〇、カフェ△△" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500">
+          <input type="text" id="emp-form-name" placeholder="会社名や店舗名を入力" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-500">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -418,8 +418,8 @@
 
         <div id="emp-hourly-rate-box" class="hidden bg-brand-50/70 p-3 rounded-xl border border-brand-200">
           <label class="block text-xs font-bold text-brand-800 mb-1">基本時給（円）</label>
-          <input type="number" id="emp-form-rate" placeholder="1200" min="0" class="w-full bg-white border border-brand-200 rounded-xl px-3 py-2 text-sm font-bold text-right focus:outline-none focus:border-brand-500">
-          <p class="text-[11px] text-brand-700 mt-1">※明細入力画面で「時給×時間」から基本給与を自動計算できます。</p>
+          <input type="number" id="emp-form-rate" placeholder="0" min="0" class="w-full bg-white border border-brand-200 rounded-xl px-3 py-2 text-sm font-bold text-right focus:outline-none focus:border-brand-500">
+          <p class="text-[11px] text-brand-700 mt-1">※時給を設定すると、明細入力画面で「時給×時間」から基本給与を自動計算できます。</p>
         </div>
 
         <div class="flex items-center justify-between pt-3 border-t border-slate-100">
@@ -470,12 +470,12 @@
   <div id="print-area" class="hidden"></div>
 
   <!-- ========================================== -->
-  <!-- モーダル3：データ管理・バックアップ復元 -->
+  <!-- モーダル3：データ管理・バックアップ復元・初期化 -->
   <!-- ========================================== -->
   <div id="backup-modal" class="no-print fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-[420px] p-5 shadow-2xl border border-brand-100">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-        <h3 class="text-base font-bold text-slate-800">データ管理・バックアップ</h3>
+        <h3 class="text-base font-bold text-slate-800">データ管理・初期化</h3>
         <button onclick="closeModal('backup-modal')" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
       </div>
       <div class="space-y-3 text-sm">
@@ -485,15 +485,27 @@
         <button onclick="exportJSON()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs flex items-center justify-center gap-2">
           <span>バックアップデータをダウンロード (.json)</span>
         </button>
-        <div class="pt-2">
+        <div class="pt-1">
           <label class="block w-full py-2.5 px-4 rounded-xl border border-brand-300 bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs text-center cursor-pointer">
             <span>バックアップファイルから復元 (.json)</span>
             <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
           </label>
         </div>
-        <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
-          <button onclick="resetToSampleData()" class="text-xs text-rose-600 hover:underline">初期サンプルデータに戻す</button>
-          <button onclick="closeModal('backup-modal')" class="text-xs font-bold text-slate-600 px-3 py-1.5 rounded-lg bg-slate-100">閉じる</button>
+
+        <!-- 2段階確認付き全データ初期化エリア -->
+        <div class="pt-4 border-t border-slate-100 space-y-2">
+          <div id="reset-confirm-box" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-2">
+            <p class="text-xs font-bold text-rose-700">入力済みの給与・賞与・勤務先データをすべて消去し、空の初期状態に戻しますか？</p>
+            <div class="flex justify-end gap-2">
+              <button onclick="toggleResetConfirm(false)" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-white border border-slate-200">やめる</button>
+              <button onclick="resetAllData()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-700">すべて消去して初期化</button>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center">
+            <button onclick="toggleResetConfirm(true)" class="text-xs font-bold text-rose-600 hover:underline">全データを初期化（空の状態に戻す）</button>
+            <button onclick="closeModal('backup-modal')" class="text-xs font-bold text-slate-600 px-3 py-1.5 rounded-lg bg-slate-100">閉じる</button>
+          </div>
         </div>
       </div>
     </div>
@@ -503,7 +515,8 @@
   <!-- JavaScript ロジック -->
   <!-- ========================================== -->
   <script>
-    const STORAGE_KEY = 'kyuyo_fukugyo_manager_v2';
+    // サンプルデータが入っていないクリーン版のストレージキー
+    const STORAGE_KEY = 'kyuyo_fukugyo_manager_clean_v1';
 
     // アプリケーション状態
     let state = {
@@ -518,104 +531,31 @@
       bonuses: []   // 賞与配列: { id, year, month, employerId, title, earnings, deductions, memo }
     };
 
-    // 初期サンプルデータ生成（月例給与と賞与を明確に分離）
-    function getDefaultData() {
+    // クリーンな初期状態を生成（仮の会社名・金額・日数・時間・賞与データなし）
+    function getInitialCleanData() {
       const employers = [
-        { id: 'emp_main', name: '株式会社〇〇', category: '本業', payType: 'fixed', hourlyRate: 0 },
-        { id: 'emp_side1', name: '株式会社△△', category: '副業', payType: 'hourly', hourlyRate: 1200 }
-      ];
-
-      const payslips = {};
-      // 2026年の1月〜12月までの月例給与サンプル（賞与は含まない）
-      for (let m = 1; m <= 12; m++) {
-        const overtime = (m % 2 === 0) ? 15000 : 8000;
-        const earningsMain = [
-          { label: '基本給', amount: 280000 },
-          { label: '残業手当', amount: overtime },
-          { label: '通勤手当', amount: 12000 }
-        ];
-
-        payslips[`2026_${m}_emp_main`] = {
-          days: m === 8 ? 19 : 20,
-          hours: m === 8 ? 152 : 160 + Math.round(overtime / 2000),
-          earnings: earningsMain,
-          deductions: [
-            { label: '健康保険', amount: 14500 },
-            { label: '厚生年金', amount: 27450 },
-            { label: '雇用保険', amount: 1800 },
-            { label: '所得税', amount: 6420 },
-            { label: '住民税', amount: 14200 }
-          ],
-          memo: ''
-        };
-
-        // 副業データ（時給1,200円）
-        const sideHours = (m % 3 === 0) ? 36 : 28;
-        const sideDays = Math.ceil(sideHours / 4);
-        const sideBase = sideHours * 1200;
-        payslips[`2026_${m}_emp_side1`] = {
-          days: sideDays,
-          hours: sideHours,
-          earnings: [
-            { label: '時給給与', amount: sideBase },
-            { label: '交通費支給', amount: sideDays * 500 }
-          ],
-          deductions: [
-            { label: '所得税（乙欄）', amount: Math.floor(sideBase * 0.03063) }
-          ],
-          memo: '週末・夜間シフト'
-        };
-      }
-
-      // 賞与（ボーナス）サンプルデータ（月例とは別管理）
-      const bonuses = [
-        {
-          id: 'bonus_2026_summer',
-          year: 2026,
-          month: 6,
-          employerId: 'emp_main',
-          title: '夏季賞与',
-          earnings: [
-            { label: '賞与支給額', amount: 300000 }
-          ],
-          deductions: [
-            { label: '健康保険', amount: 14800 },
-            { label: '厚生年金', amount: 27450 },
-            { label: '雇用保険', amount: 1800 },
-            { label: '所得税', amount: 12400 }
-          ],
-          memo: '6月支給 夏期ボーナス'
-        },
-        {
-          id: 'bonus_2026_winter',
-          year: 2026,
-          month: 12,
-          employerId: 'emp_main',
-          title: '冬季賞与',
-          earnings: [
-            { label: '賞与支給額', amount: 350000 }
-          ],
-          deductions: [
-            { label: '健康保険', amount: 17200 },
-            { label: '厚生年金', amount: 32025 },
-            { label: '雇用保険', amount: 2100 },
-            { label: '所得税', amount: 15100 }
-          ],
-          memo: '12月支給 冬期ボーナス'
-        }
+        { id: 'emp_main', name: '', category: '本業', payType: 'fixed', hourlyRate: 0 },
+        { id: 'emp_side1', name: '', category: '副業', payType: 'hourly', hourlyRate: 0 }
       ];
 
       return {
-        selectedYear: 2026,
-        selectedMonth: 12,
+        selectedYear: new Date().getFullYear(),
+        selectedMonth: new Date().getMonth() + 1,
         selectedEmployerId: 'emp_main',
         entryMode: 'monthly',
-        selectedBonusId: 'bonus_2026_winter',
+        selectedBonusId: null,
         summaryScope: 'all',
         employers,
-        payslips,
-        bonuses
+        payslips: {},
+        bonuses: []
       };
+    }
+
+    // 勤務先の表示名（名前が空欄の場合は区分をフォールバック表示）
+    function getEmployerDisplayName(emp) {
+      if (!emp) return '未設定';
+      const trimmed = (emp.name || '').trim();
+      return trimmed !== '' ? trimmed : `${emp.category}（名称未設定）`;
     }
 
     // 初期化処理
@@ -627,21 +567,28 @@
           if (!Array.isArray(state.bonuses)) state.bonuses = [];
           if (!state.entryMode) state.entryMode = 'monthly';
         } catch (e) {
-          state = getDefaultData();
+          state = getInitialCleanData();
         }
       } else {
-        state = getDefaultData();
+        state = getInitialCleanData();
         saveToStorage();
       }
 
       if (!state.employers || state.employers.length === 0) {
-        state = getDefaultData();
+        state = getInitialCleanData();
       }
       if (!state.employers.find(e => e.id === state.selectedEmployerId)) {
         state.selectedEmployerId = state.employers[0].id;
       }
 
-      document.getElementById('year-select').value = state.selectedYear;
+      const yearSelect = document.getElementById('year-select');
+      if (![...yearSelect.options].some(o => Number(o.value) === Number(state.selectedYear))) {
+        const opt = document.createElement('option');
+        opt.value = state.selectedYear;
+        opt.textContent = `${state.selectedYear}年`;
+        yearSelect.appendChild(opt);
+      }
+      yearSelect.value = state.selectedYear;
       renderAll();
     }
 
@@ -692,9 +639,10 @@
           : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-brand-200 hover:bg-brand-50 transition flex items-center gap-1.5';
 
         const typeLabel = emp.payType === 'hourly' ? '時給' : '月給';
+        const displayName = getEmployerDisplayName(emp);
         btn.innerHTML = `
           <span class="px-1.5 py-0.2 rounded text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-brand-50 text-brand-700'}">${emp.category}</span>
-          <span>${escapeHtml(emp.name)} (${typeLabel})</span>
+          <span>${escapeHtml(displayName)} (${typeLabel})</span>
         `;
         btn.onclick = () => {
           saveCurrentEntry(false);
@@ -720,10 +668,10 @@
           ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white'
           : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white';
 
-        document.getElementById('active-employer-name').textContent = currentEmp.name;
+        document.getElementById('active-employer-name').textContent = getEmployerDisplayName(currentEmp);
         document.getElementById('active-employer-meta').textContent =
           currentEmp.payType === 'hourly'
-            ? `給与形態：時給制（基本時給 ${formatYen(currentEmp.hourlyRate)}）`
+            ? (currentEmp.hourlyRate > 0 ? `給与形態：時給制（基本時給 ${formatYen(currentEmp.hourlyRate)}）` : '給与形態：時給制（時給未設定）')
             : '給与形態：固定給（月給制）';
 
         const calcBtn = document.getElementById('calc-hourly-btn');
@@ -795,8 +743,12 @@
 
       for (let m = 1; m <= 12; m++) {
         const key = `${state.selectedYear}_${m}_${state.selectedEmployerId}`;
-        const hasData = !!state.payslips[key] && (
-          (state.payslips[key].earnings && state.payslips[key].earnings.some(i => Number(i.amount) > 0))
+        const slip = state.payslips[key];
+        const hasData = !!slip && (
+          (slip.earnings && slip.earnings.some(i => Number(i.amount) > 0)) ||
+          (slip.deductions && slip.deductions.some(i => Number(i.amount) > 0)) ||
+          Number(slip.days) > 0 ||
+          Number(slip.hours) > 0
         );
         const isSelected = m === state.selectedMonth;
 
@@ -848,7 +800,7 @@
       container.appendChild(addBtn);
     }
 
-    // 新しい賞与エントリを追加
+    // 新しい賞与エントリを追加（金額はすべて空・0）
     function addNewBonusEntry() {
       saveCurrentEntry(false);
       const existing = getFilteredBonuses();
@@ -971,8 +923,8 @@
         };
       }
 
-      document.getElementById('input-days').value = data.days !== '' ? data.days : '';
-      document.getElementById('input-hours').value = data.hours !== '' ? data.hours : '';
+      document.getElementById('input-days').value = data.days !== '' && data.days !== null ? data.days : '';
+      document.getElementById('input-hours').value = data.hours !== '' && data.hours !== null ? data.hours : '';
       document.getElementById('input-memo').value = data.memo || '';
 
       renderLineItems('earnings', data.earnings);
@@ -980,7 +932,7 @@
       recalcCurrentMonthDisplay();
     }
 
-    // 支給・控除の明細行描画
+    // 支給・控除の明細行描画（0円の場合は空欄・プレースホルダー0表示で入力しやすくする）
     function renderLineItems(type, items) {
       const container = document.getElementById(`${type}-list`);
       container.innerHTML = '';
@@ -988,12 +940,13 @@
       items.forEach((item, idx) => {
         const row = document.createElement('div');
         row.className = 'flex items-center gap-2';
+        const displayVal = Number(item.amount) > 0 ? item.amount : '';
         row.innerHTML = `
           <input type="text" value="${escapeHtml(item.label)}" placeholder="項目名" oninput="onFormChange()"
             class="item-label w-1/2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-brand-500">
           <div class="relative flex-1">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">¥</span>
-            <input type="number" value="${item.amount || ''}" placeholder="0" min="0" oninput="onFormChange()"
+            <input type="number" value="${displayVal}" placeholder="0" min="0" oninput="onFormChange()"
               class="item-amount w-full bg-slate-50 border border-slate-200 rounded-xl pl-7 pr-3 py-2 text-sm font-bold text-right text-slate-800 focus:outline-none focus:border-brand-500">
           </div>
           <button onclick="removeLineItem('${type}', ${idx})" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg transition" title="行を削除">
@@ -1088,8 +1041,19 @@
       }
 
       const key = `${state.selectedYear}_${state.selectedMonth}_${state.selectedEmployerId}`;
-      state.payslips[key] = collectFormData();
-      saveToStorage();
+      const formData = collectFormData();
+      const hasAnyValue = (
+        (formData.days !== '' && Number(formData.days) > 0) ||
+        (formData.hours !== '' && Number(formData.hours) > 0) ||
+        formData.earnings.some(i => Number(i.amount) > 0) ||
+        formData.deductions.some(i => Number(i.amount) > 0) ||
+        (formData.memo && formData.memo.trim() !== '')
+      );
+
+      if (hasAnyValue || state.payslips[key]) {
+        state.payslips[key] = formData;
+        saveToStorage();
+      }
       renderMonthSelector();
       updateAnnualSummary();
       if (showNotification) {
@@ -1141,7 +1105,7 @@
 
       scopeBtn.textContent = state.summaryScope === 'all'
         ? '全勤務先合計'
-        : `${currentEmp ? currentEmp.name : '選択中'}のみ`;
+        : `${currentEmp ? getEmployerDisplayName(currentEmp) : '選択中'}のみ`;
 
       let monthlyGross = 0;
       let monthlyDeduction = 0;
@@ -1150,7 +1114,12 @@
       const perEmployerStats = {};
 
       state.employers.forEach(emp => {
-        perEmployerStats[emp.id] = { name: emp.name, category: emp.category, gross: 0, net: 0 };
+        perEmployerStats[emp.id] = {
+          name: getEmployerDisplayName(emp),
+          category: emp.category,
+          gross: 0,
+          net: 0
+        };
       });
 
       // 1. 月例給与集計（1〜12月）
@@ -1208,7 +1177,7 @@
         const row = document.createElement('div');
         row.className = 'flex justify-between items-center';
         row.innerHTML = `
-          <span class="truncate pr-2">・${escapeHtml(stat.name)}（${stat.category}）</span>
+          <span class="truncate pr-2">・${escapeHtml(stat.name)}</span>
           <span class="font-semibold shrink-0">総支給 ${formatYen(stat.gross)} / 手取 ${formatYen(stat.net)}</span>
         `;
         breakdownEl.appendChild(row);
@@ -1230,10 +1199,10 @@
         const emp = state.employers.find(e => e.id === state.selectedEmployerId);
         if (!emp) return;
         title.textContent = '勤務先の設定・編集';
-        document.getElementById('emp-form-name').value = emp.name;
+        document.getElementById('emp-form-name').value = emp.name || '';
         document.getElementById('emp-form-category').value = emp.category;
         document.getElementById('emp-form-type').value = emp.payType;
-        document.getElementById('emp-form-rate').value = emp.hourlyRate || '';
+        document.getElementById('emp-form-rate').value = emp.hourlyRate > 0 ? emp.hourlyRate : '';
         if (state.employers.length > 1) {
           deleteBtn.classList.remove('hidden');
         } else {
@@ -1244,7 +1213,7 @@
         document.getElementById('emp-form-name').value = '';
         document.getElementById('emp-form-category').value = '副業';
         document.getElementById('emp-form-type').value = 'hourly';
-        document.getElementById('emp-form-rate').value = '1200';
+        document.getElementById('emp-form-rate').value = '';
         deleteBtn.classList.add('hidden');
       }
 
@@ -1264,10 +1233,6 @@
 
     function saveEmployer() {
       const name = document.getElementById('emp-form-name').value.trim();
-      if (!name) {
-        showToast('勤務先名を入力してください');
-        return;
-      }
       const category = document.getElementById('emp-form-category').value;
       const payType = document.getElementById('emp-form-type').value;
       const hourlyRate = Number(document.getElementById('emp-form-rate').value) || 0;
@@ -1285,7 +1250,7 @@
         const newId = 'emp_' + Date.now();
         state.employers.push({ id: newId, name, category, payType, hourlyRate });
         state.selectedEmployerId = newId;
-        showToast(`「${name}」を追加しました`);
+        showToast(`${name || category}を追加しました`);
       }
 
       saveToStorage();
@@ -1297,7 +1262,7 @@
       if (state.employers.length <= 1) return;
       const idx = state.employers.findIndex(e => e.id === state.selectedEmployerId);
       if (idx !== -1) {
-        const removedName = state.employers[idx].name;
+        const removedName = getEmployerDisplayName(state.employers[idx]);
         state.employers.splice(idx, 1);
         state.selectedEmployerId = state.employers[0].id;
         ensureValidBonusSelection();
@@ -1318,7 +1283,7 @@
       state.employers.forEach(emp => {
         const opt = document.createElement('option');
         opt.value = emp.id;
-        opt.textContent = `${emp.name}（${emp.category}）`;
+        opt.textContent = getEmployerDisplayName(emp);
         select.appendChild(opt);
       });
 
@@ -1332,7 +1297,7 @@
       const targetEmp = state.employers.find(e => e.id === target);
       const titleSuffix = target === 'all'
         ? '全勤務先 合計'
-        : `${targetEmp ? targetEmp.name : ''}（${targetEmp ? targetEmp.category : ''}）`;
+        : getEmployerDisplayName(targetEmp);
 
       let monthlyRowsHtml = '';
       let mSumDays = 0, mSumHours = 0, mSumGross = 0, mSumDeduction = 0, mSumNet = 0;
@@ -1496,7 +1461,7 @@
           </table>
 
           <div class="mt-1.5 text-[9px] text-slate-400 flex justify-between items-center">
-            <span class="truncate pr-2">対象: ${state.employers.map(e => `${e.name}(${e.category})`).join(' / ')}</span>
+            <span class="truncate pr-2">対象: ${state.employers.map(e => getEmployerDisplayName(e)).join(' / ')}</span>
             <span class="shrink-0">給与・副業マイマネージャー</span>
           </div>
         </div>
@@ -1511,9 +1476,10 @@
     }
 
     // ==========================================
-    // バックアップ・JSON書き出し・復元・共通ユーティリティ
+    // バックアップ・JSON書き出し・復元・初期化
     // ==========================================
     function openBackupModal() {
+      toggleResetConfirm(false);
       document.getElementById('backup-modal').classList.remove('hidden');
     }
 
@@ -1521,8 +1487,17 @@
       document.getElementById(id).classList.add('hidden');
     }
 
+    function toggleResetConfirm(show) {
+      const box = document.getElementById('reset-confirm-box');
+      if (show) {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
     function exportJSON() {
-      saveCurrentPayslip(false);
+      saveCurrentEntry(false);
       const dataStr = JSON.stringify(state, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1560,13 +1535,18 @@
       reader.readAsText(file);
     }
 
-    function resetToSampleData() {
-      state = getDefaultData();
+    // 全データを空の初期状態にリセット
+    function resetAllData() {
+      localStorage.removeItem('kyuyo_fukugyo_manager_v1');
+      localStorage.removeItem('kyuyo_fukugyo_manager_v2');
+      localStorage.removeItem(STORAGE_KEY);
+      state = getInitialCleanData();
       saveToStorage();
       document.getElementById('year-select').value = state.selectedYear;
       renderAll();
+      toggleResetConfirm(false);
       closeModal('backup-modal');
-      showToast('初期サンプルデータにリセットしました');
+      showToast('すべてのデータを空の初期状態にリセットしました');
     }
 
     function escapeHtml(str) {
