@@ -848,7 +848,7 @@
     }
 
     // ==========================================
-    // 勤務先＆項目設定モーダル
+    // 勤務先＆項目設定モーダル（インライン入力対応）
     // ==========================================
     let tempJobs = [];
 
@@ -905,19 +905,21 @@
           </div>
 
           <div class="pt-2 border-t border-gray-200/80 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-black text-emerald-800">支給項目テンプレート</span>
-              <button onclick="addTempTemplateItem(${jIdx}, 'earnings')" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">＋ 項目追加</button>
-            </div>
+            <span class="block text-[11px] font-black text-emerald-800">支給項目テンプレート</span>
             <div class="space-y-1.5">${eItemsHtml}</div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <input id="new-earn-input-${jIdx}" type="text" placeholder="新しい支給項目名（例：深夜手当）" class="flex-1 bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-emerald-600" />
+              <button onclick="addTempTemplateItem(${jIdx}, 'earnings')" class="text-xs font-bold bg-emerald-700 text-white px-3 py-1.5 rounded-lg whitespace-nowrap">＋ 追加</button>
+            </div>
           </div>
 
           <div class="pt-2 border-t border-gray-200/80 space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-black text-rose-700">控除項目テンプレート</span>
-              <button onclick="addTempTemplateItem(${jIdx}, 'deductions')" class="text-[11px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-md">＋ 項目追加</button>
-            </div>
+            <span class="block text-[11px] font-black text-rose-700">控除項目テンプレート</span>
             <div class="space-y-1.5">${dItemsHtml}</div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <input id="new-ded-input-${jIdx}" type="text" placeholder="新しい控除項目名（例：組合費）" class="flex-1 bg-white border border-rose-300 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-rose-500" />
+              <button onclick="addTempTemplateItem(${jIdx}, 'deductions')" class="text-xs font-bold bg-rose-600 text-white px-3 py-1.5 rounded-lg whitespace-nowrap">＋ 追加</button>
+            </div>
           </div>
         `;
         container.appendChild(card);
@@ -945,9 +947,15 @@
     }
 
     function addTempTemplateItem(jobIdx, type) {
-      const name = prompt(type === 'earnings' ? '追加する支給項目名を入力してください（例：深夜手当）' : '追加する控除項目名を入力してください（例：組合費）');
-      if (!name || !name.trim()) return;
-      const trimmed = name.trim();
+      const inputId = type === 'earnings' ? `new-earn-input-${jobIdx}` : `new-ded-input-${jobIdx}`;
+      const inputEl = document.getElementById(inputId);
+      if (!inputEl) return;
+      const trimmed = inputEl.value.trim();
+      if (!trimmed) {
+        inputEl.focus();
+        showToast('追加する項目名を入力してください');
+        return;
+      }
       if (type === 'earnings') {
         if (!tempJobs[jobIdx].earningsTemplate.includes(trimmed)) {
           tempJobs[jobIdx].earningsTemplate.push(trimmed);
@@ -958,6 +966,7 @@
         }
       }
       renderSettingsJobs();
+      showToast(`「${trimmed}」を追加しました`);
     }
 
     function updateTempTemplateItem(jobIdx, type, itemIdx, newVal) {
