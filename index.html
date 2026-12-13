@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>給与・副業マイマネージャー</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- PDF.js & Tesseract.js for browser-based Web Payslip extraction -->
+  <!-- PDF.js & Tesseract.js for coordinate-aware Web Payslip extraction -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -168,7 +168,7 @@
 
       <!-- Web明細自動読み取りボタン -->
       <button onclick="openOcrModal()" class="w-full bg-gradient-to-r from-sky-600 to-blue-700 text-white font-bold text-xs py-3 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
-        <span>📄 Web明細から自動入力（スクショ / PDF / コピペ）</span>
+        <span>📄 Web明細から自動入力（横表スクショ / PDF対応）</span>
       </button>
 
       <!-- 月選択（月例モード時） -->
@@ -211,7 +211,7 @@
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-xs font-black text-gray-700">⏱ 勤怠実績</span>
           <button id="calc-hourly-btn" onclick="calculateHourlyPay()" class="hidden text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg active:scale-95">
-            時給 × 時間で基本給を計算
+            時給 × 時間で計算
           </button>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -232,7 +232,7 @@
         </div>
       </section>
 
-      <!-- 支給内訳（項目削除ボタンなし・設定画面で管理） -->
+      <!-- 支給内訳（誤削除防止のため項目削除ボタンなし・設定画面で管理） -->
       <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200/70">
         <div class="flex items-center justify-between mb-2.5">
           <div class="flex items-center gap-1.5">
@@ -244,7 +244,7 @@
         <div id="earnings-list" class="space-y-2"></div>
       </section>
 
-      <!-- 控除内訳（項目削除ボタンなし・設定画面で管理） -->
+      <!-- 控除内訳（誤削除防止のため項目削除ボタンなし・設定画面で管理） -->
       <section class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200/70">
         <div class="flex items-center justify-between mb-2.5">
           <div class="flex items-center gap-1.5">
@@ -288,12 +288,10 @@
         <button onclick="closeSettingsModal()" class="text-sm font-bold text-gray-500 px-2 py-1">閉じる ✕</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-4">
-        <!-- 勤務先追加 -->
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-gray-500">登録済みの勤務先</span>
           <button onclick="addNewJob()" class="text-xs font-bold bg-emerald-700 text-white px-3 py-1.5 rounded-lg">＋ 勤務先を追加</button>
         </div>
-
         <div id="settings-job-list" class="space-y-4"></div>
       </div>
       <div class="p-3.5 border-t border-gray-100 bg-gray-50">
@@ -314,7 +312,7 @@
 
       <div class="p-4 overflow-y-auto space-y-3.5">
         <p class="text-xs text-gray-600 leading-relaxed">
-          Web明細の<strong>スクリーンショット画像</strong>または<strong>PDFファイル</strong>を選択すると、現在設定されている支給・控除項目に一致する数字を自動で抽出します。（外部送信は一切行われません）
+          横表形式のWeb明細（<strong>スクリーンショット画像</strong>または<strong>PDF</strong>）を選択すると、項目名の<strong>すぐ下にある数値</strong>を座標から自動判定して抽出します。
         </p>
 
         <!-- タブ切り替え -->
@@ -331,15 +329,15 @@
         <div id="ocr-file-area" class="space-y-2.5">
           <label class="block border-2 border-dashed border-emerald-300 bg-emerald-50/50 rounded-2xl p-5 text-center cursor-pointer hover:bg-emerald-50 transition">
             <span class="block text-2xl mb-1">📲</span>
-            <span class="block text-xs font-black text-emerald-900">タップして画像・PDFを選択</span>
-            <span class="block text-[11px] text-gray-500 mt-0.5">PNG / JPG / WebP / PDF 対応</span>
+            <span class="block text-xs font-black text-emerald-900">タップして明細画像・PDFを選択</span>
+            <span class="block text-[11px] text-gray-500 mt-0.5">PNG / JPG / PDF 対応（横表・縦列どちらも可）</span>
             <input id="ocr-file-input" type="file" accept="image/*,application/pdf" onchange="handleOcrFile(event)" class="hidden" />
           </label>
         </div>
 
         <!-- テキストコピペエリア -->
         <div id="ocr-text-area" class="hidden space-y-2">
-          <textarea id="ocr-raw-text" rows="5" placeholder="Web明細の画面を全選択してコピーしたテキストをここに貼り付けてください..." class="w-full border border-gray-300 rounded-xl p-2.5 text-xs focus:outline-none focus:border-emerald-600"></textarea>
+          <textarea id="ocr-raw-text" rows="5" placeholder="Web明細のテキストを貼り付けてください..." class="w-full border border-gray-300 rounded-xl p-2.5 text-xs focus:outline-none focus:border-emerald-600"></textarea>
           <button onclick="parsePastedText()" class="w-full bg-sky-700 text-white font-bold text-xs py-2.5 rounded-xl">
             テキストから数値を抽出する
           </button>
@@ -354,7 +352,7 @@
             <span class="text-xs font-black text-emerald-800">抽出された項目（確認・修正可）</span>
             <span id="ocr-match-count" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0件一致</span>
           </div>
-          <div id="ocr-matched-list" class="space-y-1.5 max-h-48 overflow-y-auto bg-gray-50 p-2.5 rounded-xl border border-gray-200 text-xs"></div>
+          <div id="ocr-matched-list" class="space-y-1.5 max-h-52 overflow-y-auto bg-gray-50 p-2.5 rounded-xl border border-gray-200 text-xs"></div>
           <button onclick="applyOcrResults()" class="w-full bg-emerald-800 text-white font-black text-sm py-3 rounded-xl shadow">
             この内容を入力フォームに反映する
           </button>
@@ -418,16 +416,19 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kyuyo_sidejob_manager_v3';
+    const STORAGE_KEY = 'kyuyo_sidejob_manager_v4';
 
-    const DEFAULT_EARNINGS_TEMPLATE = ['基本給', '残業手当', '通勤手当'];
-    const DEFAULT_DEDUCTIONS_TEMPLATE = ['健康保険', '厚生年金', '雇用保険', '所得税', '住民税'];
+    const DEFAULT_MAIN_EARNINGS = ['基本給', '残業手当', '通勤手当'];
+    const DEFAULT_MAIN_DEDUCTIONS = ['健康保険', '介護保険', '厚生年金', '雇用保険', '所得税', '住民税'];
+
+    const DEFAULT_SUB_EARNINGS = ['05-22', '日祭日手当', '土曜日手当', '時間帯手当', '非課税通勤手当'];
+    const DEFAULT_SUB_DEDUCTIONS = ['所得税', '組合費'];
 
     function createInitialState() {
       return {
         year: new Date().getFullYear(),
-        summaryScope: 'all', // 'all' | 'single'
-        recordMode: 'monthly', // 'monthly' | 'bonus'
+        summaryScope: 'all',
+        recordMode: 'monthly',
         selectedJobId: 'job_main',
         selectedMonth: new Date().getMonth() + 1,
         selectedBonusId: null,
@@ -435,23 +436,21 @@
           {
             id: 'job_main',
             name: '本業',
-            payType: 'fixed', // 'fixed' | 'hourly'
+            payType: 'fixed',
             hourlyRate: '',
-            earningsTemplate: [...DEFAULT_EARNINGS_TEMPLATE],
-            deductionsTemplate: [...DEFAULT_DEDUCTIONS_TEMPLATE]
+            earningsTemplate: [...DEFAULT_MAIN_EARNINGS],
+            deductionsTemplate: [...DEFAULT_MAIN_DEDUCTIONS]
           },
           {
             id: 'job_sub',
             name: '副業',
             payType: 'hourly',
             hourlyRate: '',
-            earningsTemplate: ['時給給与', '交通費'],
-            deductionsTemplate: ['所得税']
+            earningsTemplate: [...DEFAULT_SUB_EARNINGS],
+            deductionsTemplate: [...DEFAULT_SUB_DEDUCTIONS]
           }
         ],
-        // records[year][jobId][month] = { days, hours, earnings: {name: val}, deductions: {name: val}, memo }
         records: {},
-        // bonuses[year][jobId] = [ { id, title, month, earnings: {name: val}, deductions: {name: val}, memo } ]
         bonuses: {}
       };
     }
@@ -479,7 +478,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('opacity-0');
-      setTimeout(() => el.classList.add('opacity-0'), 2000);
+      setTimeout(() => el.classList.add('opacity-0'), 2200);
     }
 
     function formatYen(num) {
@@ -521,7 +520,6 @@
       eKeys.forEach(k => {
         gross += Number((rec.earnings && rec.earnings[k]) || 0);
       });
-      // テンプレート外に保存済みキーがあれば合算
       Object.keys(rec.earnings || {}).forEach(k => {
         if (!eKeys.includes(k)) gross += Number(rec.earnings[k] || 0);
       });
@@ -536,11 +534,9 @@
       return { gross, ded, net: gross - ded };
     }
 
-    // 画面全体の描画
     function renderAll() {
       document.getElementById('current-year-label').textContent = `${state.year}年`;
 
-      // スコープボタン
       const allBtn = document.getElementById('scope-all-btn');
       const singleBtn = document.getElementById('scope-single-btn');
       if (state.summaryScope === 'all') {
@@ -752,7 +748,6 @@
         activeRecord = list.find(b => b.id === state.selectedBonusId) || { earnings: {}, deductions: {}, memo: '' };
       }
 
-      // 支給内訳（固定ラベル＋金額入力のみ、誤削除防止のため×ボタンなし）
       const eContainer = document.getElementById('earnings-list');
       eContainer.innerHTML = '';
       job.earningsTemplate.forEach(itemName => {
@@ -771,7 +766,6 @@
         eContainer.appendChild(row);
       });
 
-      // 控除内訳（固定ラベル＋金額入力のみ、誤削除防止のため×ボタンなし）
       const dContainer = document.getElementById('deductions-list');
       dContainer.innerHTML = '';
       job.deductionsTemplate.forEach(itemName => {
@@ -922,7 +916,7 @@
     }
 
     // ==========================================
-    // 勤務先＆項目設定モーダル（項目の追加・削除はここでのみ実施）
+    // 勤務先＆項目設定モーダル
     // ==========================================
     let tempJobs = [];
 
@@ -974,7 +968,7 @@
             </div>
             <div class="${job.payType === 'hourly' ? '' : 'opacity-40 pointer-events-none'}">
               <label class="block text-[10px] font-bold text-gray-500 mb-1">基本時給（円）</label>
-              <input type="number" value="${job.hourlyRate || ''}" placeholder="例: 1200" onchange="tempJobs[${jIdx}].hourlyRate = this.value" class="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-bold" />
+              <input type="number" value="${job.hourlyRate || ''}" placeholder="例: 1150" onchange="tempJobs[${jIdx}].hourlyRate = this.value" class="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs font-bold" />
             </div>
           </div>
 
@@ -1004,7 +998,7 @@
         name: `勤務先${tempJobs.length + 1}`,
         payType: 'hourly',
         hourlyRate: '',
-        earningsTemplate: ['基本給', '交通費'],
+        earningsTemplate: ['基本給', '通勤手当'],
         deductionsTemplate: ['所得税']
       });
       renderSettingsJobs();
@@ -1019,7 +1013,7 @@
     }
 
     function addTempTemplateItem(jobIdx, type) {
-      const name = prompt(type === 'earnings' ? '追加する支給項目名を入力してください（例：深夜手当）' : '追加する控除項目名を入力してください（例：介護保険）');
+      const name = prompt(type === 'earnings' ? '追加する支給項目名を入力してください（例：深夜手当）' : '追加する控除項目名を入力してください（例：組合費）');
       if (!name || !name.trim()) return;
       const trimmed = name.trim();
       if (type === 'earnings') {
@@ -1065,7 +1059,7 @@
     }
 
     // ==========================================
-    // Web明細自動読み取り（PDF / 画像OCR / コピペ解析）
+    // 座標ベース横表対応 Web明細自動読み取り（PDF / OCR / テキスト）
     // ==========================================
     function openOcrModal() {
       extractedOcrData = null;
@@ -1110,6 +1104,16 @@
       }
     }
 
+    function normalizeStr(s) {
+      return String(s || '')
+        .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/[－―ー−]/g, '-')
+        .replace(/，/g, ',')
+        .replace(/：/g, ':')
+        .replace(/\u3000/g, ' ')
+        .trim();
+    }
+
     async function handleOcrFile(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1118,13 +1122,13 @@
 
       try {
         if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          setOcrStatus('PDFのテキストを解析しています...');
-          const text = await extractTextFromPdf(file);
-          processExtractedText(text);
+          setOcrStatus('PDFの表構造を座標解析しています...');
+          const tokens = await extractTokensFromPdf(file);
+          processSpatialTokens(tokens);
         } else {
-          setOcrStatus('画像を読み取り中です（数秒かかります）...');
-          const text = await extractTextFromImage(file);
-          processExtractedText(text);
+          setOcrStatus('画像を読み込み中（横表レイアウトを解析します）...');
+          const tokens = await extractTokensFromImage(file);
+          processSpatialTokens(tokens);
         }
       } catch (err) {
         console.error(err);
@@ -1132,55 +1136,266 @@
       }
     }
 
-    async function extractTextFromPdf(file) {
+    // PDFから座標付きトークン { text, x, y, w, h } を取得（Yは上から下に統一）
+    async function extractTokensFromPdf(file) {
       const arrayBuffer = await file.arrayBuffer();
-      if (window.pdfjsLib) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-        let fullText = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          const strings = content.items.map(item => item.str);
-          fullText += strings.join(' ') + '\n';
-        }
-        return fullText;
+      if (!window.pdfjsLib) throw new Error('PDF.js not loaded');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const tokens = [];
+      let pageOffsetY = 0;
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const content = await page.getTextContent();
+        content.items.forEach(item => {
+          const t = normalizeStr(item.str);
+          if (!t) return;
+          const x = item.transform[4] * 1.5;
+          const y = pageOffsetY + (viewport.height - item.transform[5] * 1.5);
+          const w = (item.width || t.length * 8) * 1.5;
+          const h = (item.height || 12) * 1.5;
+          tokens.push({ text: t, x, y, w, h, cx: x + w / 2, cy: y + h / 2 });
+        });
+        pageOffsetY += viewport.height + 50;
       }
-      throw new Error('PDF.js not loaded');
+      return tokens;
     }
 
-    async function extractTextFromImage(file) {
+    // 画像からTesseractの単語座標付きトークンを取得（前処理拡大あり）
+    async function extractTokensFromImage(file) {
       if (!window.Tesseract) throw new Error('Tesseract not loaded');
-      const result = await Tesseract.recognize(file, 'jpn', {
+
+      // 画像を読み込み、細かい表文字が読めるよう必要に応じて2倍にスケーリング
+      const imgUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = imgUrl;
+      });
+
+      const scale = img.width < 1400 ? 2 : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(imgUrl);
+
+      const result = await Tesseract.recognize(canvas, 'jpn', {
         logger: m => {
           if (m.status === 'recognizing text') {
             const pct = Math.round((m.progress || 0) * 100);
-            setOcrStatus(`文字認識中... ${pct}%`);
+            setOcrStatus(`文字と表の位置を認識中... ${pct}%`);
           }
         }
       });
-      return result.data.text || '';
+
+      const tokens = [];
+      const words = result.data.words || [];
+      words.forEach(wObj => {
+        const t = normalizeStr(wObj.text);
+        if (!t) return;
+        const b = wObj.bbox;
+        const x = b.x0;
+        const y = b.y0;
+        const w = Math.max(1, b.x1 - b.x0);
+        const h = Math.max(1, b.y1 - b.y0);
+        tokens.push({ text: t, x, y, w, h, cx: x + w / 2, cy: y + h / 2 });
+      });
+
+      // 同じ行で隣接している日本語文字トークンを結合（例：「基」「本」「給」→「基本給」）
+      return mergeAdjacentLineTokens(tokens);
     }
 
-    function parsePastedText() {
-      const raw = document.getElementById('ocr-raw-text').value;
-      if (!raw.trim()) {
-        showToast('テキストを貼り付けてください');
-        return;
+    function mergeAdjacentLineTokens(rawTokens) {
+      if (rawTokens.length === 0) return [];
+      const sorted = [...rawTokens].sort((a, b) => (a.cy - b.cy) || (a.x - b.x));
+      const lines = [];
+
+      sorted.forEach(tok => {
+        const line = lines.find(l => Math.abs(l.cy - tok.cy) <= Math.max(10, tok.h * 0.65));
+        if (line) {
+          line.items.push(tok);
+          line.cy = line.items.reduce((s, it) => s + it.cy, 0) / line.items.length;
+        } else {
+          lines.push({ cy: tok.cy, items: [tok] });
+        }
+      });
+
+      const merged = [];
+      lines.forEach(line => {
+        line.items.sort((a, b) => a.x - b.x);
+        let cur = null;
+        line.items.forEach(tok => {
+          if (!cur) {
+            cur = { ...tok };
+            return;
+          }
+          const gap = tok.x - (cur.x + cur.w);
+          const avgH = (cur.h + tok.h) / 2;
+          // 同じセル内の文字同士（隙間が文字高さの1.1倍以内）なら結合
+          if (gap < avgH * 1.1 && gap > -avgH * 0.5) {
+            cur.text += tok.text;
+            const newRight = Math.max(cur.x + cur.w, tok.x + tok.w);
+            cur.w = newRight - cur.x;
+            cur.cx = cur.x + cur.w / 2;
+            cur.y = Math.min(cur.y, tok.y);
+            cur.h = Math.max(cur.h, tok.h);
+            cur.cy = cur.y + cur.h / 2;
+          } else {
+            merged.push(cur);
+            cur = { ...tok };
+          }
+        });
+        if (cur) merged.push(cur);
+      });
+
+      return merged;
+    }
+
+    // ラベルの類似表記リストを生成
+    function getLabelAliases(label) {
+      const clean = normalizeStr(label).replace(/\s+/g, '');
+      const set = new Set([clean]);
+      if (clean.includes('基本給')) { set.add('本給'); set.add('基本賃金'); }
+      if (clean.includes('通勤')) { set.add('通勤手当'); set.add('非課税通勤手当'); set.add('交通費'); set.add('非課税通勤費'); }
+      if (clean.includes('健康保険')) { set.add('健康保険料'); }
+      if (clean.includes('介護保険')) { set.add('介護保険料'); }
+      if (clean.includes('厚生年金')) { set.add('厚生年金保険'); set.add('厚生年金保険料'); }
+      if (clean.includes('雇用保険')) { set.add('雇用保険料'); }
+      if (clean === '05-22' || clean.includes('05-22')) { set.add('05-22'); set.add('05ー22'); set.add('5-22'); }
+      if (clean.includes('日祭日')) { set.add('日祭日手当'); set.add('日祝日手当'); }
+      if (clean.includes('土曜日')) { set.add('土曜日手当'); set.add('土曜手当'); }
+      if (clean.includes('時間帯')) { set.add('時間帯手当'); }
+      if (clean.includes('組合')) { set.add('組合費'); }
+      return Array.from(set);
+    }
+
+    // トークン文字列から数値（金額・時間・日数）をパース
+    function parseNumericValue(str, isTime = false) {
+      const s = normalizeStr(str).replace(/\s+/g, '');
+      // 158:15 のような時間:分表記
+      if (isTime && /^\d{1,3}:\d{2}$/.test(s)) {
+        const [hh, mm] = s.split(':').map(Number);
+        return Math.round((hh + mm / 60) * 100) / 100;
       }
-      processExtractedText(raw);
+      // カンマ区切りまたは純粋な数値（小数対応）
+      const m = s.match(/^-?\d{1,3}(?:,\d{3})*(?:\.\d+)?$|^-?\d+(?:\.\d+)?$/);
+      if (!m) return null;
+      const num = Number(s.replace(/,/g, ''));
+      return isNaN(num) ? null : num;
     }
 
-    // 抽出テキストから項目名＋金額・勤怠をマッチング
-    function processExtractedText(rawText) {
-      setOcrStatus('');
-      // 全角数字・カンマ・記号の正規化
-      const normalized = rawText
-        .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
-        .replace(/，/g, ',')
-        .replace(/：/g, ':')
-        .replace(/\u3000/g, ' ');
+    // 座標トークンから「項目名の下（または右隣）」にある数値を探索
+    function findValueBelowOrRight(tokens, aliases, options = {}) {
+      const { isTime = false, preferBottomInCell = false } = options;
 
+      // 1. 該当ラベルのトークンを探す
+      let labelTok = null;
+      for (const alias of aliases) {
+        labelTok = tokens.find(t => {
+          const cleanT = t.text.replace(/\s+/g, '');
+          return cleanT === alias || cleanT.includes(alias);
+        });
+        if (labelTok) break;
+      }
+      if (!labelTok) return null;
+
+      // 同じトークン内に「基本給 212,055」のように数字がくっついている場合
+      const inlineMatch = labelTok.text.match(/([1-9]\d{0,2}(?:,\d{3})+|\d+(?:\.\d+)?|\d{1,3}:\d{2})\s*円?$/);
+      if (inlineMatch && !aliases.some(a => a.endsWith(inlineMatch[1]))) {
+        const v = parseNumericValue(inlineMatch[1], isTime);
+        if (v !== null) return v;
+      }
+
+      // 2. ラベルの「すぐ下（同じ列）」にある数値候補を収集（横表形式対応）
+      const xTolerance = Math.max(labelTok.w * 1.1, 45);
+      const maxVerticalDist = Math.max(labelTok.h * 6.5, 130);
+
+      const belowCandidates = tokens
+        .filter(t => {
+          if (t === labelTok) return false;
+          const dy = t.cy - labelTok.cy;
+          const dx = Math.abs(t.cx - labelTok.cx);
+          return dy > labelTok.h * 0.4 && dy <= maxVerticalDist && dx <= xTolerance;
+        })
+        .map(t => {
+          // 「介 1,377」のようにプレフィックスがついているケースを除外または分離
+          const hasKaiPrefix = t.text.includes('介');
+          const numPart = t.text.replace(/[介円日時間h]/g, '').trim();
+          const val = parseNumericValue(numPart, isTime);
+          return { tok: t, val, dy: t.cy - labelTok.cy, dx: Math.abs(t.cx - labelTok.cx), hasKaiPrefix };
+        })
+        .filter(c => c.val !== null);
+
+      if (belowCandidates.length > 0) {
+        // Y距離が近い順にソート
+        belowCandidates.sort((a, b) => a.dy - b.dy || a.dx - b.dx);
+
+        // 健康保険料の枠内に「介 1,377」と「8,287」が2段である場合、健康保険は下の段(8,287)を優先
+        if (preferBottomInCell && belowCandidates.length >= 2) {
+          const nonKai = belowCandidates.filter(c => !c.hasKaiPrefix && c.dy < maxVerticalDist * 0.85);
+          if (nonKai.length > 0) return nonKai[nonKai.length - 1].val;
+        }
+        // 「介 1,377」を健康保険として誤認しないよう除外
+        const valid = belowCandidates.filter(c => !c.hasKaiPrefix);
+        if (valid.length > 0) return valid[0].val;
+      }
+
+      // 3. 下になければ「右隣（同じ行）」にある数値候補を探索
+      const rightCandidates = tokens
+        .filter(t => {
+          if (t === labelTok) return false;
+          const dx = t.cx - labelTok.cx;
+          const dy = Math.abs(t.cy - labelTok.cy);
+          return dx > 0 && dx <= 240 && dy <= Math.max(labelTok.h * 0.9, 18);
+        })
+        .map(t => {
+          const numPart = t.text.replace(/[円日時間h]/g, '').trim();
+          return { val: parseNumericValue(numPart, isTime), dx: t.cx - labelTok.cx };
+        })
+        .filter(c => c.val !== null)
+        .sort((a, b) => a.dx - b.dx);
+
+      if (rightCandidates.length > 0) {
+        return rightCandidates[0].val;
+      }
+
+      return null;
+    }
+
+    // 介護保険の特殊ケース（「健康保険料」の下にある「介 1,377」や「介護保険」セル）を抽出
+    function findKaigoInsurance(tokens) {
+      // まず「介護保険」ラベルから探す
+      const direct = findValueBelowOrRight(tokens, ['介護保険', '介護保険料']);
+      if (direct !== null && direct > 0) return direct;
+
+      // 「介 1,377」のように「介」とセットのトークンを探す
+      const kaiTok = tokens.find(t => /^介\s*[\d,]+$/.test(t.text.replace(/\s+/g, '')));
+      if (kaiTok) {
+        const num = kaiTok.text.replace(/[^\d]/g, '');
+        if (num) return Number(num);
+      }
+
+      // 「介」のすぐ右にある数字を探す
+      const kaiLabel = tokens.find(t => t.text.replace(/\s+/g, '') === '介');
+      if (kaiLabel) {
+        const rightNum = tokens
+          .filter(t => t.cx > kaiLabel.cx && (t.cx - kaiLabel.cx) < 120 && Math.abs(t.cy - kaiLabel.cy) < 18)
+          .map(t => parseNumericValue(t.text))
+          .find(v => v !== null);
+        if (rightNum !== null && rightNum !== undefined) return rightNum;
+      }
+      return null;
+    }
+
+    function processSpatialTokens(tokens) {
+      setOcrStatus('');
       const job = getSelectedJob();
       const matched = {
         days: null,
@@ -1190,57 +1405,89 @@
       };
       let count = 0;
 
-      // 出勤日数・勤務時間の抽出
-      const daysMatch = normalized.match(/(?:出勤日数|稼働日数|実働日数|出勤)[^\d]{0,8}(\d{1,2}(?:\.\d)?)\s*日?/);
-      if (daysMatch) {
-        matched.days = Number(daysMatch[1]);
+      // 出勤日数・勤務時間（総労働時間 / 出勤時間）
+      const daysVal = findValueBelowOrRight(tokens, ['出勤日数', '稼働日数', '実働日数']);
+      if (daysVal !== null) {
+        matched.days = daysVal;
         count++;
       }
 
-      const hoursMatch = normalized.match(/(?:勤務時間|実働時間|労働時間|総労働時間)[^\d]{0,8}(\d{1,3}(?:\.\d{1,2})?)\s*(?:時間|h)?/i);
-      if (hoursMatch) {
-        matched.hours = Number(hoursMatch[1]);
+      const hoursVal = findValueBelowOrRight(tokens, ['総労働時間', '勤務時間', '出勤時間', '実働時間'], { isTime: true });
+      if (hoursVal !== null) {
+        matched.hours = hoursVal;
         count++;
       }
 
-      // 項目名ごとの金額抽出ヘルパー
-      const findAmountForLabel = (label) => {
-        const cleanLabel = label.replace(/\s+/g, '');
-        // 類似表記辞書
-        const aliases = [cleanLabel];
-        if (cleanLabel.includes('通勤')) aliases.push('交通費', '非課税通勤費', '通勤費');
-        if (cleanLabel.includes('雇用保険')) aliases.push('雇用保険料');
-        if (cleanLabel.includes('健康保険')) aliases.push('健康保険料');
-        if (cleanLabel.includes('厚生年金')) aliases.push('厚生年金保険', '厚生年金保険料');
-        if (cleanLabel.includes('基本給')) aliases.push('本給', '基本賃金');
-        if (cleanLabel.includes('時給給与')) aliases.push('基本給', '給与支給額', '時間給');
-
-        for (const alias of aliases) {
-          const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          // ラベルの直後〜数文字以内にある金額（カンマ区切り対応）
-          const regex = new RegExp(escaped + '[^\\d\\n]{0,15}?([1-9]\\d{0,2}(?:,\\d{3})+|[1-9]\\d{2,6})\\s*円?');
-          const m = normalized.match(regex);
-          if (m) {
-            return Number(m[1].replace(/,/g, ''));
-          }
-        }
-        return null;
-      };
-
+      // 支給項目
       job.earningsTemplate.forEach(item => {
-        const val = findAmountForLabel(item);
+        const aliases = getLabelAliases(item);
+        const val = findValueBelowOrRight(tokens, aliases);
         if (val !== null) {
           matched.earnings[item] = val;
           count++;
         }
       });
 
+      // 控除項目
       job.deductionsTemplate.forEach(item => {
-        const val = findAmountForLabel(item);
+        if (item.includes('介護')) {
+          const kVal = findKaigoInsurance(tokens);
+          if (kVal !== null) {
+            matched.deductions[item] = kVal;
+            count++;
+          }
+          return;
+        }
+        const aliases = getLabelAliases(item);
+        const isKenpo = item.includes('健康保険');
+        const val = findValueBelowOrRight(tokens, aliases, { preferBottomInCell: isKenpo });
         if (val !== null) {
           matched.deductions[item] = val;
           count++;
         }
+      });
+
+      extractedOcrData = matched;
+      renderOcrResultPreview(matched, count);
+    }
+
+    // テキストコピペ時のフォールバック解析
+    function parsePastedText() {
+      const raw = document.getElementById('ocr-raw-text').value;
+      if (!raw.trim()) {
+        showToast('テキストを貼り付けてください');
+        return;
+      }
+      const normalized = normalizeStr(raw);
+      const job = getSelectedJob();
+      const matched = { days: null, hours: null, earnings: {}, deductions: {} };
+      let count = 0;
+
+      const dMatch = normalized.match(/(?:出勤日数|稼働日数)[^\d]{0,10}(\d{1,2}(?:\.\d)?)/);
+      if (dMatch) { matched.days = Number(dMatch[1]); count++; }
+
+      const hMatch = normalized.match(/(?:総労働時間|勤務時間|出勤時間)[^\d]{0,10}(\d{1,3}:\d{2}|\d{1,3}(?:\.\d{1,2})?)/);
+      if (hMatch) {
+        matched.hours = parseNumericValue(hMatch[1], true);
+        count++;
+      }
+
+      const matchByRegex = (label) => {
+        for (const alias of getLabelAliases(label)) {
+          const esc = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const m = normalized.match(new RegExp(esc + '[^\\d\\n]{0,18}?(\\d{1,3}(?:,\\d{3})+|\\d+)'));
+          if (m) return Number(m[1].replace(/,/g, ''));
+        }
+        return null;
+      };
+
+      job.earningsTemplate.forEach(item => {
+        const v = matchByRegex(item);
+        if (v !== null) { matched.earnings[item] = v; count++; }
+      });
+      job.deductionsTemplate.forEach(item => {
+        const v = matchByRegex(item);
+        if (v !== null) { matched.deductions[item] = v; count++; }
       });
 
       extractedOcrData = matched;
@@ -1267,7 +1514,7 @@
       });
 
       if (!html) {
-        html = '<p class="text-gray-500 text-center py-3">一致する項目が見つかりませんでした。設定画面で明細と同じ項目名を追加するか、手入力してください。</p>';
+        html = '<p class="text-gray-500 text-center py-3">一致する項目が見つかりませんでした。Web明細の「印刷/保存」からダウンロードしたPDFを選ぶと最も高精度に読み取れます。</p>';
       }
 
       list.innerHTML = html;
@@ -1341,7 +1588,7 @@
         sumMDed += ded;
         sumMNet += net;
 
-        const workText = (days > 0 || hours > 0) ? `${days}日/${hours}h` : '-';
+        const workText = (days > 0 || hours > 0) ? `${days}日/${Math.round(hours * 100) / 100}h` : '-';
         rowsHtml += `
           <tr class="border-b border-gray-200 ${gross > 0 ? '' : 'text-gray-400'}">
             <td class="py-1 px-1.5 font-bold text-center">${m}月</td>
@@ -1353,7 +1600,6 @@
         `;
       }
 
-      // 賞与一覧
       let bonusRowsHtml = '';
       let sumBGross = 0, sumBDed = 0, sumBNet = 0;
       targetJobs.forEach(job => {
@@ -1389,7 +1635,6 @@
           <span class="text-[10px] text-gray-400">給与・副業マイマネージャー</span>
         </div>
 
-        <!-- 年間合計サマリー -->
         <div class="grid grid-cols-3 gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl p-2 mb-2.5 text-center">
           <div>
             <div class="text-[9px] font-bold text-gray-600">年間総支給</div>
@@ -1405,7 +1650,6 @@
           </div>
         </div>
 
-        <!-- 月例給与テーブル -->
         <table class="w-full text-[11px] border-collapse">
           <thead>
             <tr class="bg-gray-100 border-y border-gray-300 text-gray-700">
@@ -1422,7 +1666,7 @@
           <tfoot>
             <tr class="bg-emerald-50/80 border-y-2 border-emerald-800 font-black">
               <td class="py-1.5 px-1.5 text-center">月例計</td>
-              <td class="py-1.5 px-1.5 text-right text-[10px]">${sumDays}日/${Math.round(sumHours * 10) / 10}h</td>
+              <td class="py-1.5 px-1.5 text-right text-[10px]">${sumDays}日/${Math.round(sumHours * 100) / 100}h</td>
               <td class="py-1.5 px-1.5 text-right">${formatYen(sumMGross)}</td>
               <td class="py-1.5 px-1.5 text-right text-rose-700">${formatYen(sumMDed)}</td>
               <td class="py-1.5 px-1.5 text-right text-emerald-900">${formatYen(sumMNet)}</td>
@@ -1439,8 +1683,8 @@
                 <tr class="bg-amber-50/80 border-t border-amber-300 font-black">
                   <td class="py-1 px-1.5 text-center" colspan="2">賞与計</td>
                   <td class="py-1 px-1.5 text-right">${formatYen(sumBGross)}</td>
-                  <td class="py-1 px-1.5 text-right text-rose-700">${formatYen(sumBDed)}</td>
-                  <td class="py-1 px-1.5 text-right text-amber-900">${formatYen(sumBNet)}</td>
+                  <td class="py-1.5 px-1.5 text-right text-rose-700">${formatYen(sumBDed)}</td>
+                  <td class="py-1.5 px-1.5 text-right text-amber-900">${formatYen(sumBNet)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -1455,7 +1699,7 @@
     }
 
     // ==========================================
-    // データ管理（バックアップ・復元・初期化）
+    // データ管理
     // ==========================================
     function openManageModal() {
       document.getElementById('manage-modal').classList.remove('hidden');
@@ -1514,7 +1758,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // 初期化実行
     renderAll();
   </script>
 </body>
